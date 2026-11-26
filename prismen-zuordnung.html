@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismen-Zuordnungsspiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#24402F; --bg-2:#1B3323; --chalk:#F3EFE3; --chalk-dim:#C9D6C4;
+    --yellow:#E8C25B; --coral:#E2836B; --green:#93C08C; --blue:#89B7CB;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --c:clamp(112px, calc((100vw - 520px) / 6), 160px); /* Kartengröße */
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.035) 0, transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,255,255,0.03) 0, transparent 40%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    font-family:'Space Grotesk', sans-serif; color:var(--chalk); padding:14px 16px 30px;
+  }
+  .wrap{ max-width:1600px; margin:0 auto; }
+  .back{ color:var(--chalk-dim); font-size:.85rem; text-decoration:none; }
+  .back:hover{ color:var(--yellow); }
+  h1{ font-family:'Kalam',cursive; font-weight:700; font-size:clamp(1.6rem,4vw,2.2rem); margin:0 0 2px; transform:rotate(-0.5deg); }
+  .sub{ color:var(--chalk-dim); font-size:.92rem; margin:0 0 10px; max-width:100ch; line-height:1.5; }
+
+  .top{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .stat{ font-weight:700; font-size:.95rem; background:rgba(0,0,0,.2); border:1.5px solid var(--yellow); color:var(--yellow); border-radius:999px; padding:6px 16px; font-variant-numeric:tabular-nums; }
+  .btn{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.95rem; background:var(--yellow); color:#2B2110;
+    border:none; border-radius:10px; padding:9px 20px; cursor:pointer; box-shadow:0 4px 0 #b58f37;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #b58f37; }
+  .btn.ghost{ background:transparent; color:var(--chalk); border:1.5px solid rgba(243,239,227,.4); box-shadow:none; }
+  .btn:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+  .msg{ font-size:.95rem; color:var(--chalk-dim); flex:1; min-width:220px; }
+  .msg.bad{ color:var(--coral); } .msg.good{ color:var(--green); }
+
+  .board{ display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:14px; align-items:start; }
+
+  /* Kartenstapel */
+  .poolbox{
+    position:sticky; top:10px; display:flex; flex-direction:column; max-height:calc(100vh - 20px);
+    background:rgba(0,0,0,.2); border-radius:14px; padding:10px 6px 6px;
+  }
+  .poolhd{ font-size:.9rem; color:var(--chalk-dim); margin:0 6px 6px; }
+  .pool{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-content:flex-start;
+    overflow-y:auto; padding:6px 4px 10px; min-height:calc(var(--c) + 20px);
+  }
+
+  /* Bereiche */
+  .areas{ display:flex; flex-direction:column; gap:8px; }
+  .area{
+    display:flex; align-items:stretch; gap:8px; padding:7px 9px 7px 4px; border-radius:14px;
+    border:2.5px dashed rgba(243,239,227,.4); transition:border-color .15s, background .15s;
+  }
+  .area.done{ border-style:solid; border-color:var(--green); background:rgba(147,192,140,.12); }
+  .name{ width:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; flex:none; }
+  .name b{ font-family:'Kalam',cursive; font-size:1rem; line-height:1.1; color:var(--chalk-dim); }
+  .name .num{ font-family:'Kalam',cursive; font-size:2rem; font-weight:700; line-height:1.1; }
+  .name .cnt{ font-size:.75rem; color:var(--chalk-dim); font-variant-numeric:tabular-nums; }
+  .cards{ display:flex; flex-wrap:wrap; gap:8px; align-content:center; width:calc(6 * var(--c) + 40px); min-height:var(--c); }
+  .drop.hot, .area.hot{ border-color:var(--yellow); background-color:rgba(232,194,91,.14); }
+  .pool.hot{ outline:2px dashed var(--yellow); outline-offset:-2px; border-radius:10px; }
+
+  /* Karte */
+  .card{
+    width:var(--c); height:var(--c); flex:none; position:relative; border-radius:9px; background:#fff;
+    box-shadow:0 3px 0 #b9b39f, 0 5px 10px rgba(0,0,0,.3);
+    cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none;
+  }
+  .pool .card{ touch-action:pan-y; }
+  .card svg{ display:block; width:100%; height:100%; border-radius:9px; pointer-events:none; }
+  .card.ghosted{ opacity:.25; }
+  .card.ok{ outline:4px solid #4f9a46; outline-offset:0; }
+  .card.no{ outline:4px solid #d2512f; outline-offset:0; }
+  .card.sel{ outline:4px solid var(--yellow); outline-offset:1px; }
+  .card.ok::after, .card.no::after{
+    position:absolute; left:-7px; top:-7px; width:20px; height:20px; border-radius:50%; color:#fff;
+    font-weight:700; font-size:.8rem; display:flex; align-items:center; justify-content:center;
+  }
+  .card.ok::after{ content:"✓"; background:#4f9a46; }
+  .card.no::after{ content:"✗"; background:#d2512f; }
+  .zoom{
+    position:absolute; right:2px; bottom:2px; width:22px; height:22px; border-radius:50%; border:1px solid #9aa79d;
+    background:rgba(255,255,255,.9); color:#24402F; cursor:zoom-in; padding:3px; opacity:.75;
+  }
+  .zoom:hover, .zoom:focus-visible{ opacity:1; border-color:#24402F; }
+  .zoom svg{ border-radius:0; }
+
+  .drag{ position:fixed; z-index:50; pointer-events:none; cursor:grabbing; filter:drop-shadow(0 12px 14px rgba(0,0,0,.5)); transform:rotate(-3deg); }
+
+  /* Große Ansicht */
+  .lens{ position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.65); cursor:zoom-out; }
+  .lens.show{ display:flex; }
+  .lens div{ width:min(86vw, 86vh, 640px); height:min(86vw, 86vh, 640px); background:#fff; border-radius:14px; box-shadow:var(--shadow); }
+  .lens svg{ display:block; width:100%; height:100%; border-radius:14px; }
+
+  .win{ display:none; background:rgba(0,0,0,.22); border:2px solid var(--green); border-radius:14px; padding:16px 20px; margin-top:14px; }
+  .win.show{ display:block; }
+  .win h2{ font-family:'Kalam',cursive; margin:0 0 6px; font-size:1.7rem; color:var(--green); }
+  .win ul{ margin:8px 0 0; padding-left:20px; line-height:1.55; }
+  .win li{ margin-bottom:8px; }
+  .win span{ display:block; color:var(--chalk-dim); font-size:.92rem; }
+
+  /* Schmale Bildschirme: Stapel als Leiste unten */
+  @media (max-width:979px){
+    :root{ --c:clamp(104px, 28vw, 140px); }
+    body{ padding-bottom:calc(var(--c) + 80px); }
+    .board{ display:block; }
+    .poolbox{
+      position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; max-height:none; border-radius:14px 14px 0 0;
+      background:#142619; box-shadow:0 -6px 18px rgba(0,0,0,.4); padding:6px 4px 4px;
+    }
+    .poolhd{ margin-bottom:0; }
+    .pool{ flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden; }
+    .pool .card{ touch-action:pan-x; }
+    .cards{ width:auto; flex:1; min-width:0; }
+    .name{ width:54px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; Zur Übersicht</a>
+  <h1>Prismen-Zuordnungsspiel</h1>
+  <p class="sub">Zu jedem der 5 Körper gehören 6 Karten: <b>Beschreibung, Schrägbild, Netz, Zweitafelbild, Oberflächeninhalt</b> und <b>Mantelfläche</b>. Ziehe die Karten in die Bereiche (oder erst die Karte, dann den Bereich antippen). Mit der Lupe wird eine Karte groß.</p>
+
+  <div class="top">
+    <span class="stat" id="stat">Zugeordnet: 0 / 30</span>
+    <button class="btn" id="check">Prüfen</button>
+    <button class="btn ghost" id="again">Neu mischen</button>
+    <span class="msg" id="msg" aria-live="polite"></span>
+  </div>
+
+  <div class="board">
+    <div class="poolbox">
+      <p class="poolhd">Kartenstapel</p>
+      <div class="pool drop" id="pool"></div>
+    </div>
+    <div class="areas" id="areas"></div>
+  </div>
+
+  <div class="win" id="win"></div>
+</div>
+
+<div class="lens" id="lens"><div></div></div>
+
+<script>
+/* ---------- Kartenzeichnungen (Koordinaten in Kästchen, 1 Kästchen = 0,5 cm) ---------- */
+// s = sichtbare Kanten, h = verdeckte Kanten, f = Faltkanten, dx = Verschiebung nach rechts
+const SCHRAEG={
+  24:{s:'M3 6H7V11H3Z M3 6L6.5 4.5L7 6', h:'M6.5 4.5V9.5 M3 11L6.5 9.5L7 11'},
+  16:{s:'M3 5H6V11H3Z M3 5L4.5 3.5H7.5L6 5 M7.5 3.5V9.5L6 11', h:'M4.5 3.5V9.5 M3 11L4.5 9.5H7.5'},
+   6:{s:'M3 6H7V11H3Z M3 6L4.5 4.5L7 6', h:'M4.5 4.5V9.5 M3 11L4.5 9.5L7 11'},
+   7:{s:'M2 11H5L7 6H4Z M4 6L5.5 4.5H8.5L7 6 M8.5 4.5L6.5 9.5L5 11', h:'M2 11L3.5 9.5H6.5 M3.5 9.5L5.5 4.5'},
+  17:{s:'M3 6H7V11H3Z M3 6L4.5 4.5H6.5L7 6', h:'M4.5 4.5V9.5 M6.5 4.5V9.5 M3 11L4.5 9.5H6.5L7 11'},
+};
+const NETZ={
+  18:{s:'M1 5L3 2L5 5H12.2V10H5L3 13L1 10Z', f:'M1 5H5 M1 10H5 M5 5V10 M8.6 5V10'},
+  21:{s:'M1 1.4H4V4.4H13V10.4H4V13.4H1Z', f:'M1 4.4H4 M1 10.4H4 M4 4.4V10.4 M7 4.4V10.4 M10 4.4V10.4'},
+   9:{s:'M1 5H4V2L8 5H13V10H8L4 13V10H1Z', f:'M4 5H8 M4 10H8 M4 5V10 M8 5V10'},
+   5:{s:'M1 5.72L3.79 4.6H6.79L9.57 5.72V2.72H12.57V11.1H9.57L6.79 9.99V12.99H3.79V9.99L1 11.1Z', f:'M3.79 4.6V9.99 M6.79 4.6V9.99 M9.57 5.72V11.1 M9.57 5.72H12.57 M3.79 9.99H6.79'},
+  30:{s:'M.7 2H2.7L4.7 5H13.3V10H4.7L2.7 13H.7Z', f:'M.7 5H4.7 M.7 10H4.7 M4.7 5V10 M8.31 5V10 M10.31 5V10'},
+};
+const ZWEI={
+   4:{s:'M5 3H9V8H5Z M5 12L7 9L9 12Z', h:'M7 3V8'},
+  15:{s:'M5 2H8V8H5Z M5 9H8V12H5Z', h:''},
+  25:{s:'M5 3H9V8H5Z M5 9V12H9Z', h:''},
+  13:{s:'M4 8H7L9 3H6Z M4 9H9V12H4Z M6 9V12', h:'M7 9V12'},
+  27:{s:'M5 3H9V8H5Z M5 9H7L9 12H5Z', h:'M7 3V8'},
+};
+const TEXT={
+  11:['Gerades Prisma','Grundfläche:','gleichschenkliges','Dreieck','Grundseite 2 cm,','Höhe des Dreiecks 1,5 cm','Höhe des Prismas:','2,5 cm'],
+  19:['Gerades Prisma','Grundfläche: Quadrat','mit a = 1,5 cm','Höhe des Prismas:','3 cm'],
+  22:['Gerades Prisma','Grundfläche:','rechtwinkliges Dreieck','Katheten:','2 cm und 1,5 cm','Höhe des Prismas:','2,5 cm'],
+  23:['Schiefes Prisma','Grundfläche: Quadrat','mit a = 1,5 cm','Höhe des Prismas:','2,5 cm','Deckfläche um 1 cm','nach rechts verschoben'],
+  26:['Gerades Prisma','Grundfläche:','rechtwinkliges Trapez','parallele Seiten','2 cm und 1 cm,','Abstand 1,5 cm','Höhe des Prismas:','2,5 cm'],
+};
+const WERT={
+  10:'O ≈ 17,0 cm²', 1:'O = 22,5 cm²', 20:'O = 18 cm²', 12:'O ≈ 20,1 cm²', 3:'O ≈ 20,3 cm²',
+  14:'M ≈ 14,0 cm²', 28:'M = 18 cm²', 29:'M = 15 cm²', 8:'M ≈ 15,6 cm²', 2:'M ≈ 15,8 cm²',
+};
+
+// Die 5 Körper: [Beschreibung, Schrägbild, Netz, Zweitafel, O, M]
+const BODIES=[
+  {ids:[11,24,18,4,10,14], name:'Gerades Prisma, gleichschenkliges Dreieck', calc:'G = ½ · 2 · 1,5 = 1,5 cm²; u ≈ 2 + 2 · 1,8 = 5,6 cm; M ≈ 5,6 · 2,5 = 14,0 cm²'},
+  {ids:[19,16,21,15,1,28], name:'Gerades Prisma, Quadrat (Höhe 3 cm)', calc:'G = 1,5 · 1,5 = 2,25 cm²; u = 6 cm; M = 6 · 3 = 18 cm²'},
+  {ids:[22,6,9,25,20,29], name:'Gerades Prisma, rechtwinkliges Dreieck', calc:'G = ½ · 2 · 1,5 = 1,5 cm²; u = 6 cm; M = 6 · 2,5 = 15 cm²'},
+  {ids:[23,7,5,13,12,8], name:'Schiefes Prisma, Quadrat', calc:'G = 2,25 cm²; M ≈ 2 · 1,5 · 2,5 + 2 · 1,5 · 2,7 = 15,6 cm² (Seitenkante ≈ 2,7 cm; M = u · h gilt hier nicht!)'},
+  {ids:[26,17,30,27,3,2], name:'Gerades Prisma, rechtwinkliges Trapez', calc:'G = ½ · (2 + 1) · 1,5 = 2,25 cm²; u ≈ 2 + 1,8 + 1 + 1,5 = 6,3 cm; M ≈ 6,3 · 2,5 = 15,8 cm²'},
+];
+
+/* ---------- SVG ---------- */
+const FONT='font-family="Arial, Helvetica, sans-serif"';
+const GRID=(()=>{ let d=''; for(let i=1;i<14;i++) d+=`M${i*10} 0V140 M0 ${i*10}H140 `; return `<path d="${d}" stroke="#c3ceda" stroke-width=".5" fill="none"/>`; })();
+const line=(d,w,dash)=>d?`<path d="${d}" fill="none" stroke="#111" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${dash?'butt':'round'}"${dash?` stroke-dasharray="${dash}"`:''}/>`:'';
+const txt=(x,y,t,size,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="#111" ${FONT} ${extra}>${t}</text>`;
+
+function cardSVG(id){
+  let body='';
+  if(SCHRAEG[id]){
+    const c=SCHRAEG[id];
+    body=GRID+`<g transform="translate(20 0) scale(10)">${line(c.s,.13)}${line(c.h,.12,'.34 .24')}</g>`;
+  }else if(NETZ[id]){
+    const c=NETZ[id];
+    body=GRID+`<g transform="scale(10)">${line(c.s,.13)}${line(c.f,.08,'.24 .17')}</g>`;
+  }else if(ZWEI[id]){
+    const c=ZWEI[id];
+    body=GRID+`<g transform="translate(20 0) scale(10)">${line(c.s,.13)}${line(c.h,.12,'.34 .24')}</g>`
+      +'<path d="M6 80H134" stroke="#111" stroke-width="1.1"/>'
+      +txt(8,75,'Aufriss',9)+txt(8,91,'Grundriss',9)+txt(133,76,'x₁₂',10,'text-anchor="end"');
+  }else if(TEXT[id]){
+    const [t,...rest]=TEXT[id];
+    body=txt(7,26,t,14,'font-weight="700"')+rest.map((r,k)=>txt(7,41+k*12.4,r,10.8)).join('');
+  }else{
+    const v=WERT[id];
+    body=txt(70,48,v[0]==='O'?'Oberflächeninhalt':'Mantelfläche',12.5,'text-anchor="middle" fill-opacity=".8"')
+      +txt(70,87,v,19,'text-anchor="middle" font-weight="700"');
+  }
+  return `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karte ${id}">${body}`
+    +`<rect x="119" y="4" width="17" height="13" rx="2.5" fill="#fff" stroke="#8a8f96" stroke-width=".8"/>`
+    +txt(127.5,13.8,id,9,'text-anchor="middle"')+'</svg>';
+}
+const LUPE='<svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+/* ---------- Spiel ---------- */
+const $=id=>document.getElementById(id);
+const TOTAL=30;
+let selected=null, checks=0;
+
+function say(text,cls){ const m=$('msg'); m.textContent=text; m.className='msg '+(cls||''); }
+
+function build(){
+  selected=null; checks=0;
+  $('win').className='win'; $('win').innerHTML='';
+  const areas=$('areas'); areas.innerHTML='';
+  for(let a=1;a<=5;a++){
+    const s=document.createElement('section'); s.className='area';
+    s.innerHTML=`<div class="name"><b>Körper</b><span class="num">${a}</span><span class="cnt">0 / 6</span></div><div class="cards drop"></div>`;
+    s.addEventListener('click',e=>{ if(!e.target.closest('.card')) moveSelected(s.querySelector('.cards')); });
+    areas.appendChild(s);
+  }
+  const pool=$('pool'); pool.innerHTML='';
+  const ids=BODIES.flatMap(b=>b.ids);
+  for(let k=ids.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [ids[k],ids[j]]=[ids[j],ids[k]]; }
+  ids.forEach(id=>pool.appendChild(makeCard(id)));
+  pool.scrollTop=pool.scrollLeft=0;
+  update(); say('');
+}
+
+function makeCard(id){
+  const el=document.createElement('div'); el.className='card'; el.dataset.id=id;
+  el.innerHTML=cardSVG(id)+`<button type="button" class="zoom" aria-label="Karte ${id} vergrößern">${LUPE}</button>`;
+  const z=el.querySelector('.zoom');
+  z.addEventListener('pointerdown',e=>e.stopPropagation());
+  z.addEventListener('click',e=>{ e.stopPropagation(); $('lens').firstElementChild.innerHTML=cardSVG(id); $('lens').classList.add('show'); });
+  attachDrag(el);
+  return el;
+}
+
+function update(){
+  let n=0;
+  document.querySelectorAll('.area').forEach(a=>{
+    const k=a.querySelectorAll('.card').length; n+=k;
+    a.querySelector('.cnt').textContent=`${k} / 6`;
+  });
+  $('stat').textContent=`Zugeordnet: ${n} / ${TOTAL}`;
+}
+
+function deselect(){ if(selected){ selected.classList.remove('sel'); selected=null; } }
+
+// Karte in einen Bereich oder zurück auf den Stapel legen
+function move(card,target){
+  deselect();
+  if(card.parentNode===target) return;
+  const from=card.parentNode;
+  card.classList.remove('ok','no');
+  if(target.id==='pool'){ target.prepend(card); target.scrollTop=target.scrollLeft=0; }
+  else target.appendChild(card);
+  [from,target].forEach(c=>c.closest('.area')?.classList.remove('done'));
+  $('win').className='win';
+  update(); say('');
+}
+function moveSelected(target){ if(selected) move(selected,target); }
+$('pool').parentNode.addEventListener('click',e=>{ if(!e.target.closest('.card')) moveSelected($('pool')); });
+
+// Zielbereich unter dem Zeiger
+function targetAt(x,y){
+  const hit=document.elementFromPoint(x,y);
+  if(!hit) return null;
+  const a=hit.closest('.area'); if(a) return a.querySelector('.cards');
+  return hit.closest('.poolbox') ? $('pool') : null;
+}
+function highlight(t){
+  document.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));
+  if(t) (t.closest('.area')||t).classList.add('hot');
+}
+
+// Am oberen/unteren Rand automatisch scrollen (je näher am Rand, desto schneller) –
+// beim Ziehen einer Karte und auch dann, wenn eine Karte nur angeklickt (ausgewählt) ist.
+let mouseY=0, dragFollow=null, scrollRaf=0;
+function edgeSpeed(y){
+  const tray=window.matchMedia('(max-width:979px)').matches ? $('pool').parentNode.offsetHeight : 0;
+  const bottom=window.innerHeight-tray, zone=Math.min(110,Math.max(70,bottom*.2));
+  if(y<zone) return -Math.ceil((zone-Math.max(y,0))/zone*20);
+  if(y>bottom-zone && y<=bottom) return Math.ceil((y-(bottom-zone))/zone*20);
+  return 0;
+}
+function scrollTick(){
+  scrollRaf=0;
+  if(!dragFollow && !selected) return;
+  const v=edgeSpeed(mouseY);
+  if(v){ window.scrollBy(0,v); if(dragFollow) dragFollow(); }
+  if(v || dragFollow) startScroll();
+}
+function startScroll(){ if(!scrollRaf) scrollRaf=requestAnimationFrame(scrollTick); }
+document.addEventListener('pointermove',e=>{
+  if(!selected || dragFollow || e.pointerType!=='mouse') return;
+  mouseY=e.clientY; startScroll();
+});
+
+function attachDrag(el){
+  let pid=null, sx, sy, ox, oy, lx, ly, ghost=null;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0 || pid!==null) return;
+    pid=e.pointerId; el.setPointerCapture(pid);
+    const r=el.getBoundingClientRect(); sx=e.clientX; sy=e.clientY; ox=sx-r.left; oy=sy-r.top;
+  });
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerId!==pid) return;
+    lx=e.clientX; ly=e.clientY;
+    if(!ghost){
+      if(Math.hypot(lx-sx,ly-sy)<7) return;
+      deselect();
+      ghost=el.cloneNode(true); ghost.classList.remove('ok','no'); ghost.classList.add('drag');
+      document.body.appendChild(ghost); el.classList.add('ghosted');
+    }
+    follow();
+    mouseY=ly; dragFollow=follow; startScroll();
+  });
+  function follow(){
+    ghost.style.left=(lx-ox)+'px'; ghost.style.top=(ly-oy)+'px';
+    highlight(targetAt(lx,ly));
+  }
+  function reset(){
+    pid=null;
+    if(ghost){ ghost.remove(); ghost=null; dragFollow=null; }
+    el.classList.remove('ghosted'); highlight(null);
+  }
+  el.addEventListener('pointerup',e=>{
+    if(e.pointerId!==pid) return;
+    const dragged=!!ghost; reset();
+    if(dragged){ const t=targetAt(e.clientX,e.clientY); if(t) move(el,t); return; }
+    // Antippen: auswählen. Ist schon eine Karte gewählt, kommt sie in den Bereich der angetippten Karte.
+    if(selected===el){ deselect(); say(''); return; }
+    if(selected && selected.parentNode!==el.parentNode){ move(selected,el.parentNode); return; }
+    deselect(); selected=el; el.classList.add('sel'); say('Karte gewählt – tippe jetzt auf einen Bereich.');
+  });
+  el.addEventListener('pointercancel',e=>{ if(e.pointerId===pid) reset(); });
+  el.addEventListener('click',e=>e.stopPropagation());
+}
+
+/* ---------- Prüfen ---------- */
+// Welcher Bereich welcher Körper ist, ist frei: gewählt wird die Zuordnung mit den meisten richtigen Karten.
+// Bei Gleichstand entscheidet die Beschreibungskarte.
+const PERMS=(function perm(a){ return a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r])); })([0,1,2,3,4]);
+
+function check(){
+  deselect();
+  const areas=[...document.querySelectorAll('.area')];
+  const content=areas.map(a=>[...a.querySelectorAll('.card')]);
+  const placed=content.flat().length;
+  if(!placed){ say('Lege zuerst Karten in die Bereiche.','bad'); return; }
+  const score=p=>p.reduce((sum,b,i)=>sum+content[i].reduce((s,c)=>{
+    const k=BODIES[b].ids.indexOf(+c.dataset.id); return s+(k<0?0:k===0?1.01:1);
+  },0),0);
+  let best=PERMS[0], bs=-1;
+  PERMS.forEach(p=>{ const s=score(p); if(s>bs){ bs=s; best=p; } });
+
+  let right=0;
+  areas.forEach((a,i)=>{
+    let ok=0;
+    content[i].forEach(c=>{
+      const good=BODIES[best[i]].ids.includes(+c.dataset.id);
+      c.classList.toggle('ok',good); c.classList.toggle('no',!good);
+      if(good) ok++;
+    });
+    right+=ok;
+    a.classList.toggle('done',ok===6&&content[i].length===6);
+    a.querySelector('.cnt').textContent=content[i].length?`${ok} richtig`:'0 / 6';
+  });
+  checks++;
+
+  if(right===TOTAL){
+    say('Geschafft! Alle 30 Karten liegen richtig.','good');
+    const w=$('win');
+    w.innerHTML=`<h2>Super, alle Karten liegen richtig!</h2><div>${checks===1?'Gleich beim ersten Prüfen – stark!':'Anzahl Prüfungen: '+checks}. Zur Kontrolle die Rechnungen:</div><ul>`
+      +best.map((b,i)=>`<li><b>Körper ${i+1}:</b> ${BODIES[b].name}<span>${BODIES[b].calc}</span></li>`).join('')+'</ul>';
+    w.className='win show';
+    w.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }else{
+    const wrong=placed-right, open=TOTAL-placed;
+    say(`${right} von ${placed} gelegten Karten richtig.`
+      +(wrong?` Die rot markierten gehören woanders hin.`:'')
+      +(open?` Noch ${open} im Stapel.`:''), wrong?'bad':'good');
+  }
+}
+
+$('check').addEventListener('click',check);
+$('again').addEventListener('click',()=>{
+  if(document.querySelector('.area .card') && !$('win').classList.contains('show') && !confirm('Wirklich neu mischen? Die gelegten Karten gehen zurück auf den Stapel.')) return;
+  build();
+});
+$('lens').addEventListener('click',()=>$('lens').classList.remove('show'));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('lens').classList.remove('show'); });
+build();
+</script>
+</body>
+</html>
