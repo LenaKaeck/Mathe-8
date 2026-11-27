@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Körper-Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#24402F; --bg-2:#1B3323; --chalk:#F3EFE3; --chalk-dim:#C9D6C4;
+    --yellow:#E8C25B; --coral:#E2836B; --green:#93C08C; --blue:#89B7CB;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.035) 0, transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,255,255,0.03) 0, transparent 40%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    font-family:'Space Grotesk', sans-serif; color:var(--chalk); padding:24px 16px 40px;
+  }
+  .board{ width:100%; max-width:960px; margin:0 auto; }
+  .frame{
+    background:repeating-linear-gradient(45deg, #8a5a34, #8a5a34 6px, #7a4c2b 6px, #7a4c2b 12px);
+    border-radius:22px; padding:10px; box-shadow:var(--shadow);
+  }
+  .panel{
+    background:radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.05), transparent 60%), var(--bg-1);
+    border-radius:16px; padding:26px 26px 28px; min-height:560px;
+  }
+  h1{ font-family:'Kalam',cursive; font-weight:700; font-size:clamp(1.8rem,5vw,2.6rem); margin:0 0 6px; transform:rotate(-0.6deg); }
+  h2{ font-family:'Kalam',cursive; font-weight:700; font-size:1.45rem; margin:26px 0 12px; padding-bottom:6px; border-bottom:1.5px dashed rgba(243,239,227,.25); }
+  .sub{ color:var(--chalk-dim); font-size:.95rem; margin:0 0 18px; max-width:68ch; line-height:1.55; }
+  .back{ color:var(--chalk-dim); font-size:.85rem; text-decoration:none; background:none; border:none; padding:0; cursor:pointer; font-family:inherit; display:inline-block; margin-bottom:12px; }
+  .back:hover{ color:var(--yellow); }
+  button:focus-visible, summary:focus-visible, a:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+
+  .seg{ display:inline-flex; border:1.5px solid rgba(243,239,227,.3); border-radius:12px; overflow:hidden; }
+  .seg button{ font-family:inherit; font-weight:700; font-size:1rem; color:var(--chalk); background:transparent; border:none; padding:11px 24px; cursor:pointer; }
+  .seg button.on{ background:var(--yellow); color:#2B2110; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .st{
+    font-family:inherit; color:var(--chalk); text-align:left; cursor:pointer; background:rgba(255,255,255,.04);
+    border:1.5px solid rgba(243,239,227,.25); border-radius:12px; padding:14px 14px 12px; display:flex; flex-direction:column; gap:6px;
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .st:hover{ background:rgba(255,255,255,.09); border-color:rgba(243,239,227,.5); transform:translateY(-2px); }
+  .st .nm{ font-weight:700; font-size:1.08rem; }
+  .st .ds{ color:var(--chalk-dim); font-size:.83rem; line-height:1.45; flex:1; }
+  .st .pr{ font-size:.8rem; color:var(--yellow); font-weight:700; font-variant-numeric:tabular-nums; }
+  .st.learn{ border-color:var(--yellow); }
+  .bar{ height:6px; border-radius:3px; background:rgba(0,0,0,.3); overflow:hidden; }
+  .bar i{ display:block; height:100%; background:var(--green); }
+
+  .btn{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1rem; background:var(--yellow); color:#2B2110;
+    border:none; border-radius:10px; padding:12px 24px; cursor:pointer; box-shadow:0 4px 0 #b58f37; transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #b58f37; }
+  .btn.ghost{ background:transparent; color:var(--chalk); border:1.5px solid rgba(243,239,227,.4); box-shadow:none; }
+  .btn.ghost.good.on{ background:var(--green); border-color:var(--green); color:#14260f; }
+  .btn.ghost.bad.on{ background:var(--coral); border-color:var(--coral); color:#2b120b; }
+  .btn:disabled{ opacity:.35; cursor:default; }
+  .btn.small{ font-size:.85rem; padding:8px 14px; }
+
+  /* Aufgabenansicht */
+  .hud{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .hud .nm{ font-family:'Kalam',cursive; font-weight:700; font-size:1.5rem; }
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 18px; }
+  .chip-b{
+    font-family:inherit; font-weight:700; font-size:.85rem; min-width:40px; height:36px; padding:0 8px; border-radius:9px; cursor:pointer;
+    background:rgba(255,255,255,.05); color:var(--chalk); border:1.5px solid rgba(243,239,227,.3); font-variant-numeric:tabular-nums;
+  }
+  .chip-b.ok{ background:rgba(147,192,140,.35); border-color:var(--green); }
+  .chip-b.nok{ background:rgba(226,131,107,.35); border-color:var(--coral); }
+  .chip-b.cur{ outline:3px solid var(--yellow); outline-offset:1px; }
+
+  .meta{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .tag{ font-size:.75rem; font-weight:700; color:var(--bg-1); background:var(--yellow); border-radius:5px; padding:3px 9px; }
+  .code{ font-size:.82rem; color:var(--chalk-dim); border:1.5px solid rgba(243,239,227,.3); border-radius:5px; padding:2px 8px; font-weight:700; }
+  .task h3{ font-family:'Kalam',cursive; font-size:1.55rem; margin:10px 0 4px; }
+  .q{ font-size:1.05rem; line-height:1.65; }
+  .q p{ margin:10px 0; max-width:75ch; }
+  small{ color:var(--chalk-dim); font-size:.85rem; }
+
+  .figs{ display:flex; flex-wrap:wrap; gap:12px; margin:14px 0; align-items:stretch; }
+  figure{ margin:0; background:#fff; border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; max-width:100%; box-shadow:0 3px 0 #b9b39f; }
+  figure svg{ display:block; max-width:100%; height:auto; }
+  figcaption{ color:#24402F; font-weight:700; font-size:.9rem; text-align:center; max-width:32ch; }
+
+  .note{ background:rgba(0,0,0,.22); border-left:4px solid var(--blue); border-radius:8px; padding:12px 16px; line-height:1.85; }
+  .blank{ display:inline-block; width:4.2em; height:1.1em; border-bottom:2px dashed rgba(243,239,227,.6); vertical-align:bottom; margin:0 .15em; }
+  .tw{ overflow-x:auto; margin:12px 0; }
+  table{ border-collapse:collapse; font-size:.98rem; }
+  th,td{ border:1.5px solid rgba(243,239,227,.35); padding:8px 13px; text-align:left; vertical-align:top; line-height:1.55; }
+  th{ background:rgba(0,0,0,.22); }
+  ol.abc{ list-style:lower-alpha; padding-left:24px; line-height:1.65; }
+  ol.abc li{ margin:6px 0; }
+  .hl{ color:var(--yellow); }
+  .chip{ display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; }
+  .chip.g{ background:#ffe9a8; } .chip.m{ background:#cfe6f5; }
+  sup,sub{ font-size:.68em; line-height:0; }
+  .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 .15em; line-height:1.15; font-size:.88em; }
+  .frac>span:first-child{ border-bottom:.08em solid currentColor; padding:0 .25em .05em; }
+  .frac>span:last-child{ padding:.05em .25em 0; }
+
+  /* Tipps */
+  .tips{ margin:18px 0 0; border:1.5px dashed rgba(232,194,91,.6); border-radius:12px; padding:0 14px; }
+  .tips summary{ cursor:pointer; font-weight:700; color:var(--yellow); padding:11px 0; }
+  .tips details{ border-top:1px solid rgba(243,239,227,.15); }
+  .tips details summary{ color:var(--chalk); font-weight:600; font-size:.95rem; padding:9px 0; }
+  .tips details div{ padding:0 0 12px 18px; line-height:1.6; color:var(--chalk-dim); }
+
+  .btnrow{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:18px; }
+  .spacer{ flex:1; }
+
+  .sol{ margin-top:18px; border-radius:12px; padding:14px 18px; border:1.5px solid var(--green); background:rgba(147,192,140,.11); line-height:1.65; }
+  .sol .hd{ font-weight:700; color:var(--green); font-size:1.08rem; }
+  .sol small{ display:inline; }
+  ol.weg{ list-style:none; padding:0; margin:12px 0; counter-reset:s; }
+  ol.weg>li{ counter-increment:s; position:relative; padding:0 0 12px 40px; }
+  ol.weg>li::before{ content:counter(s); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:50%; background:var(--blue); color:#12241A; font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; }
+  ol.weg>li>b{ display:block; }
+  ol.weg p{ margin:6px 0; }
+  .eq{ display:grid; grid-template-columns:auto auto minmax(0,1fr); column-gap:.55em; row-gap:.35em; align-items:center; margin:6px 0; justify-content:start; overflow-x:auto; padding:2px 0; }
+  .eq .l{ text-align:right; }
+  .res{ background:rgba(0,0,0,.22); border-radius:8px; padding:11px 16px; }
+  .self{ border-top:1px solid rgba(243,239,227,.2); padding-top:12px; margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+  /* Steckbriefe */
+  .steck{ background:rgba(0,0,0,.18); border-radius:14px; padding:14px 16px 18px; margin-bottom:18px; }
+  .steck h3{ font-family:'Kalam',cursive; font-size:1.6rem; margin:0 0 8px; color:var(--yellow); }
+  .steck .tw table{ width:100%; }
+  .steck td:first-child{ width:34%; font-weight:700; }
+  .cover{ font-family:inherit; font-size:.85rem; font-weight:700; background:rgba(232,194,91,.18); color:var(--yellow); border:1.5px dashed var(--yellow); border-radius:8px; padding:5px 14px; cursor:pointer; }
+
+  @media (max-width:640px){
+    .panel{ padding:20px 13px 22px; }
+    .eq{ font-size:.93rem; }
+    th,td{ padding:6px 8px; font-size:.88rem; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="board"><div class="frame"><main class="panel" id="app"></main></div></div>
+
+<script src="koerper-figuren.js"></script>
+<script src="koerper-aufgaben.js"></script>
+<script>
+(function(){
+'use strict';
+
+const BEREICHE=[
+  {titel:'1 · Merkmale', sets:[
+    {id:'merkmale', name:'Merkmale üben', kurz:'M', ds:'Körper erkennen, zuordnen, Fehler finden, begründen.'}]},
+  {titel:'2 · Berechnen: Mantelfläche, Oberflächeninhalt, Volumen', sets:[
+    {id:'prisma', name:'Prisma', kurz:'P', ds:'Quader, Dreiecks- und Trapezprismen, Sachaufgaben.'},
+    {id:'zylinder', name:'Zylinder', kurz:'Z', ds:'Mit Radius und Durchmesser, rückwärts und in Sachsituationen.'},
+    {id:'pyramide', name:'Pyramide', kurz:'Py', ds:'Körperhöhe und Seitenhöhe sicher unterscheiden.'},
+    {id:'gemischt', name:'Gemischt', kurz:'G', ds:'Körper vergleichen und Formeln durcheinander.'}]},
+  {titel:'3 · Darstellen', sets:[
+    {id:'schraegbild', name:'Schrägbild', kurz:'S', ds:'Zeichnen, ergänzen, Fehler finden.'},
+    {id:'netz', name:'Netz', kurz:'N', ds:'Netze zeichnen, zuordnen und prüfen.'},
+    {id:'zweitafel', name:'Zweitafelprojektion', kurz:'ZT', ds:'Grundriss und Aufriss zeichnen und lesen.'}]},
+];
+const SETS=BEREICHE.flatMap(b=>b.sets);
+const NIVEAU={1:'Einfach',2:'Testniveau'};
+
+// feste Aufgabennummern, z. B. P-E3 (Prisma, Einfach, 3. Aufgabe)
+const zaehler={};
+AUFGABEN.forEach(a=>{
+  const k=a.topic+a.level; zaehler[k]=(zaehler[k]||0)+1;
+  a.code=SETS.find(s=>s.id===a.topic).kurz+'-'+(a.level===1?'E':'T')+zaehler[k];
+});
+
+/* ---------- Speicherstand ---------- */
+const KEY='koerperTraining';
+let stand={level:1, done:{}};
+try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.done) stand=s; }catch(e){}
+const speichern=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(stand)); }catch(e){} };
+
+const app=document.getElementById('app');
+const liste=(topic,level)=>AUFGABEN.filter(a=>a.topic===topic&&a.level===level);
+
+/* ---------- Übersicht ---------- */
+function menu(){
+  const lv=stand.level;
+  app.innerHTML=`
+    <a class="back" href="index.html">&larr; Zur Startseite</a>
+    <h1>Körper-Training</h1>
+    <p class="sub">Prisma, Zylinder und Pyramide (nur gerade Körper). Löse jede Aufgabe <b>auf deinem Blatt</b>, schreibe die Aufgabennummer dazu und prüfe dann deine Lösung. Wenn du nicht weiterkommst, klappe die Tipps auf.</p>
+    <div class="seg" role="group" aria-label="Niveau">
+      ${[1,2].map(l=>`<button type="button" data-level="${l}" class="${l===lv?'on':''}" aria-pressed="${l===lv}">${NIVEAU[l]}</button>`).join('')}
+    </div>
+    ${BEREICHE.map((b,i)=>`<h2>${b.titel}</h2><div class="grid">
+      ${i===0?`<button type="button" class="st learn" data-steck="1"><span class="nm">Steckbriefe lernen</span><span class="ds">Alle Merkmale und Formeln auf einen Blick – mit Abfrage-Modus.</span><span class="pr">Zum Lernen &rarr;</span></button>`:''}
+      ${b.sets.map(s=>{
+        const l=liste(s.id,lv), ok=l.filter(a=>stand.done[a.code]==='ok').length;
+        return `<button type="button" class="st" data-set="${s.id}"><span class="nm">${s.name}</span><span class="ds">${s.ds}</span>
+          <span class="bar"><i style="width:${l.length?ok/l.length*100:0}%"></i></span><span class="pr">${ok} / ${l.length} richtig</span></button>`;
+      }).join('')}</div>`).join('')}
+    <div class="btnrow"><button type="button" class="btn ghost small" data-reset="1">Meinen Fortschritt löschen</button></div>`;
+  app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{ stand.level=+b.dataset.level; speichern(); menu(); });
+  app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
+    const l=liste(b.dataset.set,stand.level);
+    const i=l.findIndex(a=>!stand.done[a.code]);
+    go(`${b.dataset.set}/${stand.level}/${Math.max(i,0)+1}`);
+  });
+  app.querySelector('[data-steck]').onclick=()=>go('steckbriefe');
+  app.querySelector('[data-reset]').onclick=()=>{
+    if(confirm('Wirklich den ganzen Fortschritt löschen?')){ stand.done={}; speichern(); menu(); }
+  };
+}
+
+/* ---------- Aufgabe ---------- */
+function aufgabe(topic,level,nr){
+  const set=SETS.find(s=>s.id===topic), l=liste(topic,level), i=Math.min(Math.max(nr,1),l.length)-1, a=l[i];
+  const url=(lv,n)=>`${topic}/${lv}/${n}`;
+  app.innerHTML=`
+    <button type="button" class="back" data-menu="1">&larr; Zur Übersicht</button>
+    <div class="hud"><span class="nm">${set.name}</span>
+      <div class="seg" role="group" aria-label="Niveau">${[1,2].map(x=>`<button type="button" data-level="${x}" class="${x===level?'on':''}" aria-pressed="${x===level}">${NIVEAU[x]}</button>`).join('')}</div></div>
+    <nav class="chips" aria-label="Aufgaben">${l.map((t,k)=>`<button type="button" class="chip-b ${stand.done[t.code]||''} ${k===i?'cur':''}" data-nr="${k+1}" title="${t.title}">${k+1}</button>`).join('')}</nav>
+    <article class="task">
+      <div class="meta"><span class="code">Aufgabe ${a.code}</span><span class="tag">${a.type}</span></div>
+      <h3>${a.title}</h3>
+      <div class="q">${a.q}${a.fig||''}</div>
+      <details class="tips"><summary>💡 Tipps (${a.tips.length})</summary>
+        ${a.tips.map((t,k)=>`<details><summary>Tipp ${k+1}</summary><div>${t}</div></details>`).join('')}
+      </details>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" data-nr="${i}" ${i===0?'disabled':''}>&larr; Zurück</button>
+        <button type="button" class="btn" data-check="1" aria-expanded="false">Lösung prüfen</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-nr="${i+2}" ${i===l.length-1?'disabled':''}>Weiter &rarr;</button>
+      </div>
+      <div class="sol" hidden></div>
+    </article>`;
+  app.querySelector('[data-menu]').onclick=()=>{ stand.level=level; speichern(); go(''); };
+  app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{ stand.level=+b.dataset.level; speichern(); go(url(stand.level,1)); });
+  app.querySelectorAll('[data-nr]').forEach(b=>b.onclick=()=>go(url(level,+b.dataset.nr)));
+  const knopf=app.querySelector('[data-check]'), box=app.querySelector('.sol');
+  knopf.onclick=()=>{
+    if(!box.hidden){ box.hidden=true; knopf.textContent='Lösung prüfen'; knopf.setAttribute('aria-expanded','false'); return; }
+    box.innerHTML=`<div class="hd">Lösungsweg</div>${a.sol}
+      <div class="self"><span>Vergleiche mit deinem Blatt:</span>
+        <button type="button" class="btn ghost small good" data-mark="ok">✓ Hatte ich richtig</button>
+        <button type="button" class="btn ghost small bad" data-mark="nok">✗ Noch Fehler</button></div>`;
+    box.hidden=false; knopf.textContent='Lösung ausblenden'; knopf.setAttribute('aria-expanded','true');
+    const zeige=()=>box.querySelectorAll('[data-mark]').forEach(m=>{
+      const on=stand.done[a.code]===m.dataset.mark; m.classList.toggle('on',on); m.setAttribute('aria-pressed',on);
+    });
+    box.querySelectorAll('[data-mark]').forEach(m=>m.onclick=()=>{
+      stand.done[a.code]=m.dataset.mark; speichern(); zeige();
+      app.querySelector(`.chip-b[data-nr="${i+1}"]`).className=`chip-b ${m.dataset.mark} cur`;
+    });
+    zeige();
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+}
+
+/* ---------- Steckbriefe ---------- */
+function steckbriefe(){
+  const S=(s,extra)=>Fig.schraeg(s,extra||[],{w:170,h:160,fill:false});
+  const N=s=>Fig.netz(s,{w:190,h:170});
+  const Z=s=>Fig.zwei(s,[],{w:170,h:200});
+  const hs='h<sub>s</sub>', hoehe=Fig.auxLab([1.5,1.5,0],[1.5,1.5,3.5],'h','l');
+  const prismaK=Fig.liegend([[0,0],[3,0],[1.5,2.2]],3.5), pyr=Fig.pyramide(3,3,3.5), zyl=Fig.zylinder(1.5,3.5);
+  const DATEN=[
+    {name:'Gerades Prisma',
+     bilder:[['Schrägbild (liegend)',S(prismaK)],['Netz',N(Fig.netzPrisma([[0,0],[3,0],[1.5,2.2]],3))],['Zweitafelbild',Z(prismaK)]],
+     zeilen:[['Grundfläche','ein Vieleck (Dreieck, Viereck, …)'],['Deckfläche','deckungsgleich und parallel zur Grundfläche'],['Mantelfläche','besteht aus Rechtecken; abgewickelt ein großes Rechteck mit den Seiten u und h'],
+       ['Körperhöhe h','Abstand zwischen Grund- und Deckfläche'],['Flächen / Kanten / Ecken','n + 2 &nbsp;/&nbsp; 3n &nbsp;/&nbsp; 2n &nbsp; (n = Ecken der Grundfläche)'],
+       ['Volumen','V = G · h'],['Mantelfläche (Formel)','M = u · h'],['Oberflächeninhalt','O = 2 · G + M'],['Beispiele','Quader, Aquarium, Dachzelt']]},
+    {name:'Gerader Zylinder',
+     bilder:[['Schrägbild',S(zyl)],['Netz',N(Fig.netzZylinder(1,3))],['Zweitafelbild',Z(zyl)]],
+     zeilen:[['Grundfläche','ein Kreis'],['Deckfläche','gleich großer Kreis, parallel zur Grundfläche'],['Mantelfläche','gekrümmt; abgewickelt ein Rechteck mit den Seiten u = 2 · π · r und h'],
+       ['Körperhöhe h','Abstand zwischen Grund- und Deckfläche'],['Flächen / Kanten / Ecken','3 &nbsp;/&nbsp; 2 (Kreise) &nbsp;/&nbsp; 0'],
+       ['Volumen','V = π · r² · h'],['Mantelfläche (Formel)','M = 2 · π · r · h'],['Oberflächeninhalt','O = 2 · π · r² + 2 · π · r · h'],['Beispiele','Dose, Rohr, Litfaßsäule']]},
+    {name:'Quadratische Pyramide',
+     bilder:[['Schrägbild',S(pyr,hoehe)],['Netz',N(Fig.netzPyramide(2.5,2.5,2.6))],['Zweitafelbild',Z(pyr)]],
+     zeilen:[['Grundfläche','ein Quadrat (allgemein: ein Vieleck)'],['Deckfläche','keine – stattdessen eine Spitze'],['Mantelfläche','4 gleichschenklige Dreiecke'],
+       ['Körperhöhe h','senkrechter Abstand der Spitze von der Grundfläche'],['Seitenhöhe '+hs,'Höhe eines Seitendreiecks'],['Flächen / Kanten / Ecken','5 &nbsp;/&nbsp; 8 &nbsp;/&nbsp; 5 &nbsp; (allgemein n + 1 / 2n / n + 1)'],
+       ['Volumen','V = ⅓ · G · h = ⅓ · a² · h'],['Mantelfläche (Formel)','M = 2 · a · '+hs],['Oberflächeninhalt','O = a² + 2 · a · '+hs],['Beispiele','Turmdach, ägyptische Pyramiden']]},
+  ];
+  app.innerHTML=`
+    <button type="button" class="back" data-menu="1">&larr; Zur Übersicht</button>
+    <h1>Steckbriefe</h1>
+    <p class="sub">Lies dir die Steckbriefe durch. Schalte dann den <b>Abfrage-Modus</b> ein: Sage oder schreibe die Antwort zuerst selbst und decke sie danach auf.</p>
+    <div class="seg" role="group" aria-label="Modus"><button type="button" data-modus="0" class="on" aria-pressed="true">Lesen</button><button type="button" data-modus="1" aria-pressed="false">Abfragen</button></div>
+    <div style="margin-top:18px">${DATEN.map(d=>`<section class="steck"><h3>${d.name}</h3>
+      <div class="figs">${d.bilder.map(([n,s])=>`<figure>${s}<figcaption>${n}</figcaption></figure>`).join('')}</div>
+      <div class="tw"><table>${d.zeilen.map(([k,v])=>`<tr><td>${k}</td><td><span class="wert">${v}</span></td></tr>`).join('')}</table></div></section>`).join('')}</div>
+    <div class="btnrow"><button type="button" class="btn" data-ueben="1">Jetzt Merkmale üben &rarr;</button></div>`;
+  app.querySelector('[data-menu]').onclick=()=>go('');
+  app.querySelector('[data-ueben]').onclick=()=>go(`merkmale/${stand.level}/1`);
+  app.querySelectorAll('[data-modus]').forEach(b=>b.onclick=()=>{
+    const abfragen=b.dataset.modus==='1';
+    app.querySelectorAll('[data-modus]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); });
+    app.querySelectorAll('.steck td:last-child').forEach(td=>{
+      td.querySelector('.cover')?.remove();
+      const w=td.querySelector('.wert'); w.hidden=abfragen;
+      if(!abfragen) return;
+      const c=document.createElement('button'); c.type='button'; c.className='cover'; c.textContent='aufdecken';
+      c.onclick=()=>{ w.hidden=false; c.remove(); };
+      td.appendChild(c);
+    });
+  });
+}
+
+/* ---------- Navigation (Zurück-Taste des Browsers funktioniert) ---------- */
+function route(){
+  const [a,b,c]=location.hash.slice(1).split('/');
+  if(a==='steckbriefe') steckbriefe();
+  else if(SETS.some(s=>s.id===a)&&(b==='1'||b==='2')) aufgabe(a,+b,parseInt(c,10)||1);
+  else menu();
+}
+function go(h){
+  const alt=location.hash.slice(1);
+  if(alt===h) route(); else location.hash=h;
+}
+let letzteAnsicht='';
+window.addEventListener('hashchange',()=>{
+  const ansicht=location.hash.slice(1).split('/').slice(0,2).join('/');
+  route();
+  if(ansicht!==letzteAnsicht) window.scrollTo(0,0);
+  letzteAnsicht=ansicht;
+});
+letzteAnsicht=location.hash.slice(1).split('/').slice(0,2).join('/');
+route();
+})();
+</script>
+</body>
+</html>
