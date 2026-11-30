@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Forschungsauftrag: Volumen der Pyramide</title>
+<style>
+  :root{
+    --kopf:#C9D8EE;
+    --blau:#2F4A73;
+    --text:#26344A;
+    --grau:#5C6B82;
+    --seite:#F6F8FC;
+    --ton:#EEF4FC;
+    --rahmen:#D3DEEF;
+    --heft:#FFF6DC;
+    --heft-rahmen:#EBD9A8;
+    --gut:#E3F3E4;
+    --gut-text:#2C6636;
+    --gut-rahmen:#A9D3AE;
+    --tipp:#FDEFE3;
+    --tipp-text:#84491B;
+    --tipp-rahmen:#EFCBA8;
+    --rot:#C62F3B;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--seite); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:19px; line-height:1.55;
+  }
+  [hidden]{ display:none !important; }
+
+  /* ---------- Kopfzeile und Fortschritt ---------- */
+  .kopf{ background:var(--kopf); color:var(--blau); padding:22px 20px; }
+  .kopf-innen{
+    max-width:1080px; margin:0 auto;
+    display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  }
+  h1{ margin:0; font-size:clamp(1.35rem, 3.2vw, 1.85rem); line-height:1.25; flex:1 1 420px; }
+  .fortschritt{
+    position:sticky; top:0; z-index:10;
+    background:rgba(255,255,255,.96); border-bottom:1px solid var(--rahmen);
+    padding:8px 12px;
+  }
+  .fortschritt-innen{
+    max-width:1080px; margin:0 auto;
+    display:flex; align-items:center; justify-content:center; gap:8px 18px; flex-wrap:wrap;
+  }
+  .fortschritt ol{ display:flex; gap:8px; list-style:none; margin:0; padding:0; }
+  .stufe{
+    width:48px; height:48px; border-radius:50%; padding:0;
+    border:2px solid var(--rahmen); background:#fff; color:var(--grau);
+    font:inherit; font-weight:700; cursor:pointer;
+  }
+  .stufe.aktuell{ background:var(--blau); border-color:var(--blau); color:#fff; }
+  .stufe.fertig{ background:var(--gut); border-color:var(--gut-rahmen); color:var(--gut-text); }
+  .stufe:disabled{ opacity:.45; cursor:default; }
+  .fortschritt-text{ color:var(--blau); font-weight:700; }
+
+  /* ---------- Karten ---------- */
+  main{ max-width:1080px; margin:0 auto; padding:24px 16px 80px; }
+  .auftrag{ margin-bottom:48px; scroll-margin-top:80px; }
+  .karte{
+    background:#fff; border:1px solid var(--rahmen); border-radius:20px; padding:24px;
+    box-shadow:0 4px 18px rgba(47,74,115,.07);
+  }
+  h2{ margin:0 0 14px; color:var(--blau); font-size:1.4rem; line-height:1.3; }
+  .karte p{ margin:0 0 14px; max-width:68ch; }
+  .arbeit{
+    background:var(--ton); border:1px solid var(--rahmen); border-radius:14px;
+    padding:14px 18px; margin-bottom:18px;
+  }
+  .arbeit p:last-child, .arbeit ol:last-child{ margin-bottom:0; }
+  .arbeit ol{ margin:0; padding-left:1.3em; }
+  .figur{ width:100%; min-width:0; }
+  .figur svg{ display:block; max-width:100%; }
+  .heft{
+    background:var(--heft); border:1px solid var(--heft-rahmen); border-radius:14px;
+    padding:14px 18px; margin-top:14px;
+  }
+  .heft strong{ color:#7A5A10; }
+
+  .zwei{ display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+  @media (min-width:940px){ .zwei{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); } }
+  .paar{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+  @media (min-width:640px){ .paar{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .bild{ border:1px solid var(--rahmen); border-radius:14px; padding:8px; margin:0; background:#fff; }
+  .bild figcaption{ text-align:center; font-weight:700; color:var(--blau); padding:4px; }
+  .ziehbar{ touch-action:pan-y; cursor:ew-resize; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+
+  /* ---------- Bedienelemente ---------- */
+  .knopf{
+    font:inherit; font-weight:700; cursor:pointer; touch-action:manipulation;
+    min-height:56px; padding:12px 22px; border-radius:14px;
+    background:#fff; color:var(--blau); border:2px solid #9FB6DA;
+  }
+  .knopf.haupt{ background:var(--blau); border-color:var(--blau); color:#fff; }
+  .knopf.gewaehlt{ background:var(--kopf); border-color:var(--blau); }
+  .knopf.gewaehlt::before{ content:"✓ "; }
+  .knopf:disabled{ opacity:.45; cursor:default; }
+  .knopf.gewaehlt:disabled{ opacity:1; }
+  button:focus-visible, input:focus-visible{ outline:3px solid #6C93CF; outline-offset:2px; }
+  .reihe{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:8px 0 14px; }
+
+  .weiter-zeile{
+    display:flex; justify-content:flex-end; align-items:center; gap:16px; flex-wrap:wrap; margin-top:16px;
+  }
+  .weiter-hinweis{ color:var(--grau); }
+  .weiter{ min-width:180px; }
+
+  .regler{ margin-bottom:14px; }
+  .regler label{ display:flex; justify-content:space-between; gap:12px; font-weight:700; }
+  .regler output{ color:var(--blau); white-space:nowrap; }
+  .regler-zeile{ display:flex; align-items:center; gap:12px; }
+  .schritt{
+    flex:0 0 52px; height:52px; border-radius:12px; border:2px solid #9FB6DA; background:#fff;
+    color:var(--blau); font:inherit; font-size:1.5rem; font-weight:700; cursor:pointer;
+    touch-action:manipulation; line-height:1;
+  }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:52px;
+    background:transparent; margin:0; touch-action:pan-y;
+  }
+  input[type=range]::-webkit-slider-runnable-track{ height:10px; border-radius:5px; background:var(--kopf); }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:36px; height:36px; margin-top:-13px; border-radius:50%;
+    background:var(--blau); border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.3);
+  }
+  input[type=range]::-moz-range-track{ height:10px; border-radius:5px; background:var(--kopf); }
+  input[type=range]::-moz-range-thumb{
+    width:30px; height:30px; border-radius:50%; background:var(--blau); border:3px solid #fff;
+  }
+
+  .meldung{ border-radius:14px; padding:14px 18px; margin:12px 0; border:1px solid var(--rahmen); background:var(--ton); }
+  .meldung.gut{ background:var(--gut); border-color:var(--gut-rahmen); color:var(--gut-text); }
+  .meldung.tipp{ background:var(--tipp); border-color:var(--tipp-rahmen); color:var(--tipp-text); }
+
+  .zaehler{
+    display:inline-block; font-weight:700; font-size:1.25rem; color:var(--blau);
+    background:var(--ton); border:2px solid var(--kopf); border-radius:14px; padding:8px 18px;
+    font-variant-numeric:tabular-nums;
+  }
+  .zaehler.voll{ background:var(--gut); border-color:var(--gut-rahmen); color:var(--gut-text); }
+
+  .werte{ display:grid; gap:10px; margin-bottom:14px; }
+  .wert{ background:var(--ton); border:1px solid var(--rahmen); border-radius:14px; padding:10px 16px; }
+  .wert span{ display:block; color:var(--grau); }
+  .wert b{ font-size:1.35rem; color:var(--blau); font-variant-numeric:tabular-nums; }
+
+  .tabelle-rahmen{ overflow-x:auto; margin-top:16px; }
+  table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td{ border:1px solid var(--rahmen); padding:10px 8px; text-align:center; }
+  th{ background:var(--kopf); color:var(--blau); }
+  tbody tr:nth-child(even) td{ background:var(--ton); }
+  td.leer{ color:var(--grau); }
+
+  /* ---------- Lückentext und Merkkasten ---------- */
+  .luecken{ line-height:2.9; }
+  .feld{
+    font:inherit; color:var(--text); text-align:center;
+    min-height:52px; width:9em; max-width:100%; padding:6px 10px; margin:0 4px;
+    border:2px solid #9FB6DA; border-radius:12px; background:#fff;
+  }
+  .feld.kurz{ width:6em; }
+  .feld.richtig{ border-color:#4E9A5B; background:var(--gut); }
+  .feld.falsch{ border-color:#D99A63; background:var(--tipp); }
+  .merk{
+    background:var(--ton); border:3px solid var(--blau); border-radius:18px;
+    padding:18px 22px; margin:20px 0; text-align:center; scroll-margin-top:90px;
+  }
+  .merk h3{ margin:0 0 6px; color:var(--blau); }
+  .formel{ font-size:2.2rem; font-weight:700; color:var(--blau); margin:6px 0; }
+  .bruch{ display:inline-flex; flex-direction:column; vertical-align:middle; font-size:.72em; line-height:1.15; margin:0 .15em; }
+  .bruch span:first-child{ border-bottom:3px solid currentColor; padding:0 .3em; }
+  .merk p{ margin:6px auto 0; }
+  .kontrolle{ border:1px solid var(--rahmen); border-radius:14px; padding:16px 18px; margin-top:14px; }
+  .kontrolle p{ margin-bottom:6px; }
+  .kontrolle .reihe{ margin-bottom:0; }
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <h1>Forschungsauftrag: Wie groß ist das Volumen einer Pyramide?</h1>
+    <button type="button" class="knopf" id="neustart">Von vorne beginnen</button>
+  </div>
+</header>
+
+<nav class="fortschritt" aria-label="Fortschritt">
+  <div class="fortschritt-innen">
+    <span class="fortschritt-text" id="fortschrittText">Auftrag 1 von 6</span>
+    <ol id="stufen"></ol>
+  </div>
+</nav>
+
+<main id="inhalt">
+
+  <!-- ===================== Auftrag 1 ===================== -->
+  <section class="auftrag" id="a1">
+    <div class="karte">
+      <h2>Auftrag 1 – Vermutung</h2>
+      <div class="arbeit">
+        <p><b>Vergleiche</b> die Pyramide und den Quader. Beide haben die <b>gleiche Grundfläche</b> und die <b>gleiche Höhe</b>.</p>
+      </div>
+      <div class="figur" id="bild1"></div>
+      <p><b>Schätze:</b> Wie oft passt der Inhalt der Pyramide in den Quader?</p>
+      <div class="reihe" id="wahl1">
+        <button type="button" class="knopf" data-wahl="2-mal">2-mal</button>
+        <button type="button" class="knopf" data-wahl="3-mal">3-mal</button>
+        <button type="button" class="knopf" data-wahl="4-mal">4-mal</button>
+        <button type="button" class="knopf" data-wahl="anders">anders</button>
+      </div>
+      <div class="meldung" id="vermutung1" hidden></div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> deine Vermutung. Schreibe auch einen Grund dazu.</div>
+    <div class="weiter-zeile">
+      <span class="weiter-hinweis">Wähle zuerst eine Vermutung.</span>
+      <button type="button" class="knopf haupt weiter">Weiter</button>
+    </div>
+  </section>
+
+  <!-- ===================== Auftrag 2 ===================== -->
+  <section class="auftrag" id="a2" hidden>
+    <div class="karte">
+      <h2>Auftrag 2 – Umschütt-Experiment</h2>
+      <div class="arbeit">
+        <p><b>Starte</b> das Experiment. <b>Beobachte</b> den Wasserstand im Quader. <b>Zähle</b> mit.</p>
+      </div>
+      <div class="reihe">
+        <button type="button" class="knopf haupt" id="start2">Pyramide mit Wasser füllen und in den Quader schütten</button>
+        <span class="zaehler" id="zaehler2" aria-live="polite">Umschüttungen: 0</span>
+      </div>
+      <div class="figur" id="bild2"></div>
+      <div class="meldung" id="vergleich2" hidden></div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> So oft passte der Inhalt der Pyramide in den Quader: … <b>Vergleiche</b> mit deiner Vermutung.</div>
+    <div class="weiter-zeile">
+      <span class="weiter-hinweis">Führe zuerst das Experiment durch.</span>
+      <button type="button" class="knopf haupt weiter">Weiter</button>
+    </div>
+  </section>
+
+  <!-- ===================== Auftrag 3 ===================== -->
+  <section class="auftrag" id="a3" hidden>
+    <div class="karte">
+      <h2>Auftrag 3 – Gilt das immer?</h2>
+      <div class="arbeit">
+        <ol>
+          <li><b>Stelle</b> neue Maße ein.</li>
+          <li><b>Starte</b> das Umschütten und <b>beobachte</b>.</li>
+          <li><b>Trage</b> die Messung in die Tabelle ein.</li>
+          <li><b>Führe</b> mindestens 3 Messungen mit verschiedenen Maßen <b>durch</b>. <b>Beschreibe</b>, was dir auffällt.</li>
+        </ol>
+      </div>
+      <div class="zwei">
+        <div>
+          <div class="figur" id="bild3"></div>
+        </div>
+        <div>
+          <div class="regler">
+            <label for="regA"><span>Seitenlänge a</span><output id="ausA"></output></label>
+            <div class="regler-zeile">
+              <button type="button" class="schritt" data-fuer="regA" data-richtung="-1" aria-label="a verkleinern">−</button>
+              <input type="range" id="regA" min="2" max="10" step="0.5" value="5" autocomplete="off">
+              <button type="button" class="schritt" data-fuer="regA" data-richtung="1" aria-label="a vergrößern">+</button>
+            </div>
+          </div>
+          <div class="regler">
+            <label for="regH"><span>Höhe h</span><output id="ausH"></output></label>
+            <div class="regler-zeile">
+              <button type="button" class="schritt" data-fuer="regH" data-richtung="-1" aria-label="h verkleinern">−</button>
+              <input type="range" id="regH" min="2" max="12" step="0.5" value="9" autocomplete="off">
+              <button type="button" class="schritt" data-fuer="regH" data-richtung="1" aria-label="h vergrößern">+</button>
+            </div>
+          </div>
+          <div class="werte">
+            <div class="wert"><span>Grundfläche G = a · a</span><b id="wertG"></b></div>
+            <div class="wert"><span>V(Quader) = G · h</span><b id="wertV"></b></div>
+          </div>
+          <div class="reihe">
+            <button type="button" class="knopf haupt" id="start3">Füllen und umschütten</button>
+            <span class="zaehler" id="zaehler3" aria-live="polite">Umschüttungen: 0</span>
+          </div>
+          <div class="reihe">
+            <button type="button" class="knopf" id="eintragen" disabled>Messung eintragen</button>
+          </div>
+          <div class="meldung" id="info3" hidden></div>
+        </div>
+      </div>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead>
+            <tr><th>a in cm</th><th>h in cm</th><th>G in cm²</th><th>V(Quader) in cm³</th><th>Anzahl Umschüttungen</th></tr>
+          </thead>
+          <tbody id="tabelle"><tr><td class="leer" colspan="5">Noch keine Messung.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> die Tabelle. <b>Beschreibe</b>, was dir auffällt. <b>Stelle eine Vermutung auf:</b> Das Volumen der Pyramide und das Volumen des Quaders hängen so zusammen: …</div>
+    <div class="weiter-zeile">
+      <span class="weiter-hinweis" id="hinweis3">Trage zuerst 3 Messungen ein.</span>
+      <button type="button" class="knopf haupt weiter">Weiter</button>
+    </div>
+  </section>
+
+  <!-- ===================== Auftrag 4 ===================== -->
+  <section class="auftrag" id="a4" hidden>
+    <div class="karte">
+      <h2>Auftrag 4 – Die Treppenpyramide</h2>
+      <p>Wir bauen die Pyramide aus <b>n</b> quadratischen Platten nach. Alle Platten sind gleich dick. Die Maße sind a = 6 cm und h = 8 cm.</p>
+      <div class="arbeit">
+        <p><b>Erhöhe</b> n schrittweise. <b>Beobachte</b> das Verhältnis. Gegen welche Zahl geht es? <b>Notiere</b> sie als Bruch.</p>
+      </div>
+      <div class="zwei">
+        <div class="figur" id="bild4"></div>
+        <div>
+          <div class="regler">
+            <label for="regN"><span>Anzahl Schichten n</span><output id="ausN"></output></label>
+            <div class="regler-zeile">
+              <button type="button" class="schritt" data-fuer="regN" data-richtung="-1" aria-label="eine Schicht weniger">−</button>
+              <input type="range" id="regN" min="2" max="50" step="1" value="2" autocomplete="off">
+              <button type="button" class="schritt" data-fuer="regN" data-richtung="1" aria-label="eine Schicht mehr">+</button>
+            </div>
+          </div>
+          <div class="werte">
+            <div class="wert"><span>V(Treppe) = Summe aller Platten</span><b id="wertTreppe"></b></div>
+            <div class="wert"><span>V(Quader)</span><b id="wertQuader"></b></div>
+            <div class="wert"><span>V(Treppe) : V(Quader)</span><b id="wertVerh"></b></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:18px"><b>Diagramm:</b> Verhältnis in Abhängigkeit von n</p>
+      <div class="figur ziehbar" id="diagramm"></div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> drei Werte für n mit dem passenden Verhältnis. Das Verhältnis geht gegen den Bruch …</div>
+    <div class="weiter-zeile">
+      <span class="weiter-hinweis">Erhöhe n zuerst auf mindestens 30.</span>
+      <button type="button" class="knopf haupt weiter">Weiter</button>
+    </div>
+  </section>
+
+  <!-- ===================== Auftrag 5 ===================== -->
+  <section class="auftrag" id="a5" hidden>
+    <div class="karte">
+      <h2>Auftrag 5 – Und bei schiefen Pyramiden?</h2>
+      <p>Grundfläche und Höhe bleiben gleich. Nur die Spitze wandert zur Seite.</p>
+      <div class="arbeit">
+        <p><b>Verschiebe</b> die Spitze mit dem Regler oder ziehe im linken Bild. <b>Beobachte</b> die Platten.<br>
+        Verändert sich das Volumen, wenn du die Spitze verschiebst? <b>Begründe</b> mit den Platten.</p>
+      </div>
+      <div class="paar">
+        <figure class="bild">
+          <figcaption>Pyramide</figcaption>
+          <div class="figur ziehbar" id="bild5a"></div>
+        </figure>
+        <figure class="bild">
+          <figcaption>Treppenpyramide dazu</figcaption>
+          <div class="figur" id="bild5b"></div>
+        </figure>
+      </div>
+      <div class="regler" style="margin-top:16px">
+        <label for="regS"><span>Spitze verschieben</span><output id="ausS"></output></label>
+        <div class="regler-zeile">
+          <button type="button" class="schritt" data-fuer="regS" data-richtung="-1" aria-label="Spitze nach links">←</button>
+          <input type="range" id="regS" min="-8" max="8" step="0.5" value="0" autocomplete="off">
+          <button type="button" class="schritt" data-fuer="regS" data-richtung="1" aria-label="Spitze nach rechts">→</button>
+        </div>
+      </div>
+      <p><b>Verändert sich das Volumen?</b></p>
+      <div class="reihe" id="wahl5">
+        <button type="button" class="knopf" data-wahl="ja">Ja</button>
+        <button type="button" class="knopf" data-wahl="nein">Nein</button>
+      </div>
+      <div class="meldung" id="antwort5" aria-live="polite" hidden></div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> deine Antwort mit Begründung. Das Volumen …, weil jede Platte …</div>
+    <div class="weiter-zeile">
+      <span class="weiter-hinweis">Beantworte zuerst die Frage richtig.</span>
+      <button type="button" class="knopf haupt weiter">Weiter</button>
+    </div>
+  </section>
+
+  <!-- ===================== Auftrag 6 ===================== -->
+  <section class="auftrag" id="a6" hidden>
+    <div class="karte">
+      <h2>Auftrag 6 – Ergebnis sichern</h2>
+      <div class="arbeit">
+        <p><b>Ergänze</b> den Lückentext. <b>Überprüfe</b> dann deine Antworten.</p>
+      </div>
+      <div class="luecken">
+        Eine Pyramide hat
+        <input class="feld" id="luecke1" aria-label="Lücke 1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        des Volumens eines Prismas mit gleicher Grundfläche und gleicher Höhe.<br>
+        Volumen einer Pyramide: V =
+        <input class="feld kurz" id="luecke2" aria-label="Lücke 2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        · G · h<br>
+        Das gilt für gerade und für
+        <input class="feld" id="luecke3" aria-label="Lücke 3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        Pyramiden.
+      </div>
+      <div class="reihe">
+        <button type="button" class="knopf haupt" id="pruefen">Überprüfen</button>
+      </div>
+      <div class="meldung" id="antwort6" aria-live="polite" hidden></div>
+
+      <div id="sicherung" hidden>
+        <div class="merk" id="merk">
+          <h3>Merke: Volumen der Pyramide</h3>
+          <div class="formel">V = <span class="bruch" role="img" aria-label="ein Drittel"><span>1</span><span>3</span></span> · G · h</div>
+          <p>G ist die Grundfläche. h ist die <b>Körperhöhe</b>, nicht die Höhe einer Seitenfläche!</p>
+        </div>
+
+        <h2>Kontrollaufgaben</h2>
+        <p><b>Berechne</b> das Volumen der Pyramide.</p>
+        <div class="kontrolle" data-loesung="60" data-g="36" data-h="5">
+          <p><b>a)</b> Die Grundfläche ist ein Quadrat mit a = 6 cm. Die Höhe ist h = 5 cm.</p>
+          <div class="reihe">
+            <label>V = <input class="feld kurz" inputmode="decimal" autocomplete="off" aria-label="Ergebnis a in Kubikzentimetern"> cm³</label>
+            <button type="button" class="knopf">Prüfen</button>
+          </div>
+          <div class="meldung" aria-live="polite" hidden></div>
+        </div>
+        <div class="kontrolle" data-loesung="36" data-g="12" data-h="9">
+          <p><b>b)</b> Die Grundfläche ist ein Rechteck mit 4 cm und 3 cm. Die Höhe ist h = 9 cm.</p>
+          <div class="reihe">
+            <label>V = <input class="feld kurz" inputmode="decimal" autocomplete="off" aria-label="Ergebnis b in Kubikzentimetern"> cm³</label>
+            <button type="button" class="knopf">Prüfen</button>
+          </div>
+          <div class="meldung" aria-live="polite" hidden></div>
+        </div>
+        <div class="meldung gut" id="geschafft" hidden><b>Geschafft!</b> Du hast die Volumenformel der Pyramide selbst erforscht.</div>
+      </div>
+    </div>
+    <div class="heft"><strong>Notiere in dein Heft:</strong> den vollständigen Lückentext und den Merkkasten. Schreibe zu beiden Kontrollaufgaben deine Rechnung auf.</div>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   1) Allgemeine Helfer
+   ===================================================================== */
+
+const $ = (auswahl, wurzel = document) => wurzel.querySelector(auswahl);
+const $$ = (auswahl, wurzel = document) => Array.from(wurzel.querySelectorAll(auswahl));
+
+/** Zahl mit Dezimalkomma, höchstens 3 Nachkommastellen. */
+const zahl = x => String(Math.round(x * 1000) / 1000).replace(".", ",");
+
+/** Zahl mit Dezimalkomma und genau 3 Nachkommastellen. */
+const zahl3 = x => x.toFixed(3).replace(".", ",");
+
+/** Weicher Verlauf für Bewegungen (t von 0 bis 1). */
+const sanft = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+/** Zeigt eine Rückmeldung an. art: "gut", "tipp" oder "" (neutral). */
+function melde(element, text, art = "") {
+  element.className = "meldung" + (art ? " " + art : "");
+  element.innerHTML = text;
+  element.hidden = false;
+}
+
+/* =====================================================================
+   2) Schrägbild (Kavalierperspektive)
+   Raumpunkt [x, y, z]: x nach rechts, y in die Tiefe, z nach oben.
+   Tiefenkanten laufen unter 45° und werden halb so lang gezeichnet.
+   ===================================================================== */
+
+const K = 0.5 * Math.SQRT1_2;          // halbe Länge, 45°
+const BLICK = [-K, 1, -K];             // Blickrichtung ins Bild hinein
+
+/** Raumpunkt -> Bildschirmpunkt */
+function bildpunkt(ansicht, p) {
+  return [
+    ansicht.ox + (p[0] + K * p[1]) * ansicht.s,
+    ansicht.oy - (p[2] + K * p[1]) * ansicht.s
+  ];
+}
+
+/** Liste von Raumpunkten als SVG-Punktliste. */
+function punktliste(ansicht, punkte) {
+  return punkte.map(p => bildpunkt(ansicht, p).map(w => w.toFixed(2)).join(",")).join(" ");
+}
+
+/**
+ * Berechnet Maßstab und Ursprung so, dass der Bereich
+ * [uMin,uMax] x [vMin,vMax] (in cm, schon projiziert) in das Element passt.
+ */
+function passeEin(element, bereich, rand) {
+  const W = Math.max(element.clientWidth, 200);
+  const maxH = Math.max(280, Math.min(520, window.innerHeight * 0.62));
+  const breite = bereich.uMax - bereich.uMin;
+  const hoehe = bereich.vMax - bereich.vMin;
+  const s = Math.min(
+    (W - rand.links - rand.rechts) / breite,
+    (maxH - rand.oben - rand.unten) / hoehe
+  );
+  const H = hoehe * s + rand.oben + rand.unten;
+  const ox = rand.links + (W - rand.links - rand.rechts - breite * s) / 2 - bereich.uMin * s;
+  const oy = rand.oben + bereich.vMax * s;
+  return { s, ox, oy, W, H };
+}
+
+/** Setzt den Inhalt der Zeichnung in einem Element. */
+function zeichne(element, ansicht, inhalt, beschreibung) {
+  element.innerHTML =
+    `<svg width="${ansicht.W}" height="${ansicht.H.toFixed(0)}" viewBox="0 0 ${ansicht.W} ${ansicht.H.toFixed(0)}" ` +
+    `role="img" aria-label="${beschreibung}">${inhalt}</svg>`;
+}
+
+/** Beschriftung mit weißem Rand, damit sie gut lesbar bleibt. */
+function schrift(x, y, text, optionen = {}) {
+  const { anker = "middle", farbe = "#26344A", groesse = 18, fett = false } = optionen;
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anker}" font-size="${groesse}" ` +
+    `font-weight="${fett ? 700 : 500}" fill="${farbe}" stroke="#fff" stroke-width="4" ` +
+    `stroke-linejoin="round" paint-order="stroke">${text}</text>`;
+}
+
+/** Linie zwischen zwei Raumpunkten. */
+function linie(ansicht, p, q, farbe, breite = 2, strich = "") {
+  const [x1, y1] = bildpunkt(ansicht, p);
+  const [x2, y2] = bildpunkt(ansicht, q);
+  return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ` +
+    `stroke="${farbe}" stroke-width="${breite}" stroke-linecap="round"${strich ? ` stroke-dasharray="${strich}"` : ""}/>`;
+}
+
+/* ---------- Körper ---------- */
+
+const QUADER_FLAECHEN = [[0,1,2,3], [4,5,6,7], [0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7]];
+const PYRAMIDEN_FLAECHEN = [[0,1,2,3], [0,1,4], [1,2,4], [2,3,4], [3,0,4]];
+
+/** Quader mit linker vorderer unterer Ecke (x0, y0, z0). */
+function quader(x0, y0, z0, breite, tiefe, hoehe) {
+  const e = [];
+  for (const z of [z0, z0 + hoehe]) {
+    e.push([x0, y0, z], [x0 + breite, y0, z], [x0 + breite, y0 + tiefe, z], [x0, y0 + tiefe, z]);
+  }
+  return { ecken: e, flaechen: QUADER_FLAECHEN };
+}
+
+/** Quadratische Pyramide; spitzeX ist die waagerechte Lage der Spitze. */
+function pyramide(a, h, spitzeX = a / 2) {
+  return {
+    ecken: [[0,0,0], [a,0,0], [a,a,0], [0,a,0], [spitzeX, a / 2, h]],
+    flaechen: PYRAMIDEN_FLAECHEN
+  };
+}
+
+/** Teil einer geraden Pyramide zwischen den Höhen z0 und z1 (für das Wasser). */
+function pyramidenScheibe(a, h, z0, z1) {
+  const e = [];
+  for (const z of [z0, z1]) {
+    const seite = a * (1 - z / h);
+    const r = (a - seite) / 2;
+    e.push([r, r, z], [r + seite, r, z], [r + seite, r + seite, z], [r, r + seite, z]);
+  }
+  return { ecken: e, flaechen: QUADER_FLAECHEN };
+}
+
+/** Verschiebt oder dreht alle Ecken eines Körpers. */
+function abbilden(koerper, funktion) {
+  return { ecken: koerper.ecken.map(funktion), flaechen: koerper.flaechen };
+}
+
+/** Prüft für jede Fläche eines konvexen Körpers, ob man sie sieht. */
+function sichtbareFlaechen(koerper) {
+  const mittel = punkte => [0, 1, 2].map(i => punkte.reduce((s, p) => s + p[i], 0) / punkte.length);
+  const mitte = mittel(koerper.ecken);
+  return koerper.flaechen.map(f => {
+    const p = f.map(i => koerper.ecken[i]);
+    const n = [0, 0, 0];                       // Flächennormale (Newell-Verfahren)
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length];
+      n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+      n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+      n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+    });
+    const m = mittel(p);
+    const aussen = n[0] * (m[0] - mitte[0]) + n[1] * (m[1] - mitte[1]) + n[2] * (m[2] - mitte[2]);
+    const vorzeichen = aussen < 0 ? -1 : 1;
+    const richtung = vorzeichen * (n[0] * BLICK[0] + n[1] * BLICK[1] + n[2] * BLICK[2]);
+    return richtung < -1e-7;
+  });
+}
+
+/**
+ * Zeichnet einen Körper in zwei Teilen:
+ * hinten = verdeckte Kanten (gestrichelt), vorne = sichtbare Flächen und Kanten.
+ * Dazwischen kann man z. B. Wasser oder die Höhe zeichnen.
+ */
+function koerperTeile(ansicht, koerper, fuellung, farbe = "#2F4A73") {
+  const sicht = sichtbareFlaechen(koerper);
+  const kanten = new Map();
+  koerper.flaechen.forEach((f, nr) => {
+    f.forEach((a, i) => {
+      const b = f[(i + 1) % f.length];
+      const schluessel = Math.min(a, b) + "-" + Math.max(a, b);
+      const kante = kanten.get(schluessel) || { a, b, sichtbar: false };
+      kante.sichtbar = kante.sichtbar || sicht[nr];
+      kanten.set(schluessel, kante);
+    });
+  });
+  let hinten = "", vorne = "";
+  koerper.flaechen.forEach((f, nr) => {
+    if (sicht[nr]) {
+      vorne += `<polygon points="${punktliste(ansicht, f.map(i => koerper.ecken[i]))}" fill="${fuellung}" fill-opacity="0.22"/>`;
+    }
+  });
+  kanten.forEach(k => {
+    const p = koerper.ecken[k.a], q = koerper.ecken[k.b];
+    if (k.sichtbar) vorne += linie(ansicht, p, q, farbe, 2.4);
+    else hinten += linie(ansicht, p, q, farbe, 1.6, "7 6");
+  });
+  return { hinten, vorne };
+}
+
+/** Wasser: nur die sichtbaren Flächen, hellblau und halbtransparent. */
+function wasser(ansicht, koerper) {
+  const sicht = sichtbareFlaechen(koerper);
+  return koerper.flaechen.map((f, nr) => sicht[nr]
+    ? `<polygon points="${punktliste(ansicht, f.map(i => koerper.ecken[i]))}" fill="#5FB4EC" fill-opacity="0.45" stroke="#3B8FCB" stroke-width="1"/>`
+    : "").join("");
+}
+
+/** Körperhöhe h: gestrichelte rote Linie mit rechtem Winkel und Beschriftung. */
+function hoehenLinie(ansicht, fuss, spitze, text, seite = "rechts") {
+  let s = linie(ansicht, fuss, spitze, "#C62F3B", 2.8, "8 5");
+  const r = Math.min(0.55, (spitze[2] - fuss[2]) * 0.18);
+  const richtung = seite === "rechts" ? 1 : -1;
+  const [x, y, z] = fuss;
+  s += `<polyline points="${punktliste(ansicht, [[x + richtung * r, y, z], [x + richtung * r, y, z + r], [x, y, z + r]])}" ` +
+       `fill="none" stroke="#C62F3B" stroke-width="1.6"/>`;
+  const [px, py] = bildpunkt(ansicht, [(fuss[0] + spitze[0]) / 2, y, (fuss[2] + spitze[2]) / 2]);
+  s += schrift(px + richtung * 9, py + 6, text, {
+    anker: richtung > 0 ? "start" : "end", farbe: "#C62F3B", fett: true
+  });
+  return s;
+}
+
+/** Treppenpyramide aus n Platten; die Spitze darf seitlich verschoben sein. */
+function treppe(ansicht, a, h, n, spitzeX) {
+  let s = "";
+  const dicke = h / n;
+  const rand = n > 25 ? 0.6 : 1.2;
+  for (let i = 0; i < n; i++) {                // von unten nach oben zeichnen
+    const seite = a * (n - i) / n;
+    const x0 = spitzeX * i / n;
+    const y0 = (a / 2) * i / n;
+    const q = quader(x0, y0, i * dicke, seite, seite, dicke);
+    const e = q.ecken;
+    const flaeche = (nummern, farbe) =>
+      `<polygon points="${punktliste(ansicht, nummern.map(j => e[j]))}" fill="${farbe}" stroke="#8A6330" ` +
+      `stroke-width="${rand}" stroke-linejoin="round"/>`;
+    s += flaeche([1,2,6,5], "#E6BC7D") + flaeche([0,1,5,4], "#F3D5A4") + flaeche([4,5,6,7], "#FCEBCD");
+  }
+  return s;
+}
+
+/* =====================================================================
+   3) Umschütt-Experiment (Auftrag 2 und 3)
+   ===================================================================== */
+
+class Experiment {
+  /**
+   * element: Zeichenfläche, zaehler: Anzeige,
+   * masse(): aktuelle Maße {a, h}, bezug: größte Maße (fester Maßstab),
+   * fertig(): wird nach der letzten Umschüttung aufgerufen.
+   */
+  constructor(element, zaehler, masse, bezug, fertig) {
+    Object.assign(this, { element, zaehler, masse, bezug, fertig, rahmen: 0 });
+    this.zuruecksetzen();
+  }
+
+  /** Alles leeren und Animation anhalten. */
+  zuruecksetzen() {
+    cancelAnimationFrame(this.rahmen);
+    this.laeuft = false;
+    // fuellung: Anteil Wasser in der Pyramide, flug: 0 = steht links, 1 = umgedreht über dem Quader
+    this.zustand = { fuellung: 0, flug: 0, stand: 0, strahl: false, leuchten: 0, zeit: 0 };
+    this.zaehle(0);
+    this.zeichnen();
+  }
+
+  zaehle(anzahl) {
+    this.anzahl = anzahl;
+    this.zaehler.textContent = "Umschüttungen: " + anzahl + (anzahl === 3 ? " – Quader voll!" : "");
+    this.zaehler.classList.toggle("voll", anzahl === 3);
+  }
+
+  /** Ablauf als Liste von Abschnitten: Dauer in ms und Änderung für t = 0 … 1. */
+  ablauf() {
+    const z = this.zustand;
+    const schritte = [];
+    for (let i = 0; i < 3; i++) {
+      schritte.push(
+        { dauer: 1100, tue: t => { z.fuellung = t; z.flug = 0; } },
+        { dauer: 1000, tue: t => { z.flug = sanft(t); } },
+        { dauer: 1700, tue: t => { z.fuellung = 1 - t; z.stand = (i + t) / 3; z.strahl = t < 1; },
+          ende: () => this.zaehle(i + 1) },
+        { dauer: 800,  tue: t => { z.flug = 1 - sanft(t); } }
+      );
+    }
+    schritte.push({ dauer: 1500, tue: t => { z.leuchten = t < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) : 0; } });
+    return schritte;
+  }
+
+  starten() {
+    this.zuruecksetzen();
+    this.laeuft = true;
+    const schritte = this.ablauf();
+    let nr = 0, beginn = null;
+    const bild = jetzt => {
+      if (beginn === null) beginn = jetzt;
+      // abgelaufene Abschnitte vollständig abschließen
+      while (nr < schritte.length && jetzt - beginn >= schritte[nr].dauer) {
+        schritte[nr].tue(1);
+        if (schritte[nr].ende) schritte[nr].ende();
+        beginn += schritte[nr].dauer;
+        nr++;
+      }
+      this.zustand.zeit = jetzt;
+      if (nr < schritte.length) {
+        schritte[nr].tue((jetzt - beginn) / schritte[nr].dauer);
+        this.zeichnen();
+        this.rahmen = requestAnimationFrame(bild);
+      } else {
+        this.laeuft = false;
+        this.zeichnen();
+        this.fertig();
+      }
+    };
+    this.rahmen = requestAnimationFrame(bild);
+  }
+
+  zeichnen() {
+    if (!this.element.clientWidth) return;     // Karte noch verdeckt
+    const { a, h } = this.masse();
+    const z = this.zustand;
+    const platz = this.bezug.a * (1 + K);      // Breite für einen Körper
+    const luecke = 3;
+    const ansicht = passeEin(this.element, {
+      uMin: -0.5, uMax: 2 * platz + luecke + 0.5,
+      vMin: 0, vMax: 2.12 * this.bezug.h + K * this.bezug.a
+    }, { links: 10, rechts: 10, oben: 12, unten: 62 });
+
+    const pX = (platz - a * (1 + K)) / 2;               // linke Ecke Pyramide
+    const qX = platz + luecke + (platz - a * (1 + K)) / 2; // linke Ecke Quader
+
+    /* Lage der Pyramide: Drehung um ihre Mitte und Verschiebung über den Quader */
+    const winkel = Math.PI * z.flug;
+    const mx = pX + a / 2 + (qX - pX) * z.flug;
+    const mz = h / 2 + 1.12 * h * Math.sin(z.flug * Math.PI / 2);
+    const lage = p => {
+      const dx = p[0] - a / 2, dz = p[2] - h / 2;
+      return [mx + dx * Math.cos(winkel) + dz * Math.sin(winkel), p[1],
+              mz - dx * Math.sin(winkel) + dz * Math.cos(winkel)];
+    };
+
+    /* Quader mit Wasser und Strahl */
+    const q = koerperTeile(ansicht, quader(qX, 0, 0, a, a, h), "#8FCFC0");
+    let s = q.hinten;
+    if (z.stand > 0.001) s += wasser(ansicht, quader(qX, 0, 0, a, a, h * z.stand));
+    if (z.strahl) {
+      const oben = [qX + a / 2, a / 2, 1.12 * h];
+      const unten = [qX + a / 2, a / 2, h * z.stand];
+      const dick = Math.max(4, Math.min(9, a * ansicht.s * 0.06));
+      s += linie(ansicht, oben, unten, "#5FB4EC", dick);
+      const [x1, y1] = bildpunkt(ansicht, oben);
+      const [x2, y2] = bildpunkt(ansicht, unten);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${dick / 3}" ` +
+           `stroke-dasharray="6 12" stroke-dashoffset="${-(z.zeit / 12) % 18}"/>`;
+    }
+    s += q.vorne;
+    s += hoehenLinie(ansicht, [qX - 0.6, 0, 0], [qX - 0.6, 0, h], "h", "links");
+    if (z.leuchten > 0) {
+      const e = quader(qX, 0, 0, a, a, h).ecken;
+      s += `<g opacity="${z.leuchten.toFixed(2)}">` +
+        [[0,1,5,4], [1,2,6,5], [4,5,6,7]].map(f =>
+          `<polygon points="${punktliste(ansicht, f.map(i => e[i]))}" fill="#FFE27A" fill-opacity="0.35" ` +
+          `stroke="#F2B500" stroke-width="7" stroke-linejoin="round"/>`).join("") + "</g>";
+    }
+
+    /* Pyramide mit Wasser */
+    const koerper = abbilden(pyramide(a, h), lage);
+    const p = koerperTeile(ansicht, koerper, "#B9A7E0");
+    s += p.hinten;
+    if (z.fuellung > 0.001) {
+      // Wasser liegt immer unten: aufrecht ab der Grundfläche, umgedreht ab der Spitze
+      const scheibe = z.flug < 0.5
+        ? pyramidenScheibe(a, h, 0, h * (1 - Math.cbrt(1 - z.fuellung)))
+        : pyramidenScheibe(a, h, h * (1 - Math.cbrt(z.fuellung)), h);
+      s += wasser(ansicht, abbilden(scheibe, lage));
+    }
+    s += p.vorne;
+    if (z.flug === 0) s += hoehenLinie(ansicht, [pX + a / 2, a / 2, 0], [pX + a / 2, a / 2, h], "h");
+
+    /* Beschriftung unter den Körpern */
+    const mitteP = bildpunkt(ansicht, [platz / 2, 0, 0]);
+    const mitteQ = bildpunkt(ansicht, [platz + luecke + platz / 2, 0, 0]);
+    s += schrift(mitteP[0], mitteP[1] + 26, "Pyramide", { fett: true, farbe: "#2F4A73" });
+    s += schrift(mitteQ[0], mitteQ[1] + 26, "Quader", { fett: true, farbe: "#2F4A73" });
+    s += schrift(ansicht.W / 2, mitteP[1] + 52, `Beide: a = ${zahl(a)} cm, h = ${zahl(h)} cm`);
+
+    zeichne(this.element, ansicht, s, "Schrägbild: Pyramide und Quader beim Umschütten");
+  }
+}
+
+/* =====================================================================
+   4) Zustand und Ablauf der Seite
+   ===================================================================== */
+
+/* true: „Weiter“ wird erst aktiv, wenn der Auftrag bearbeitet wurde. */
+const WEITER_ERST_NACH_BEARBEITUNG = true;
+
+const VORLAGE = $("#inhalt").innerHTML;   // unveränderte Seite für den Neustart
+let stand;                                 // gesamter Zustand
+let experiment2, experiment3;
+
+function neuerStand() {
+  return {
+    frei: 1,                               // höchster freigeschalteter Auftrag
+    erledigt: [false, false, false, false, false, false, false],
+    vermutung: null,
+    messungen: [],
+    gemessen: false,                       // Umschütten für aktuelle Maße beendet?
+    nMax: 2,
+    tipp: null                             // angetippter Punkt im Diagramm
+  };
+}
+
+/** Karten, Weiter-Knöpfe und Fortschrittsanzeige aktualisieren. */
+function aktualisiere() {
+  for (let i = 1; i <= 6; i++) {
+    const karte = $("#a" + i);
+    karte.hidden = i > stand.frei;
+    const zeile = $(".weiter-zeile", karte);
+    if (zeile) {
+      zeile.hidden = stand.frei > i;
+      const offen = WEITER_ERST_NACH_BEARBEITUNG && !stand.erledigt[i];
+      $(".weiter", zeile).disabled = offen;
+      $(".weiter-hinweis", zeile).hidden = !offen;
+    }
+  }
+  const fertig = i => i < stand.frei || (i === 6 && stand.erledigt[6]);
+  $$("#stufen button").forEach((knopf, index) => {
+    const i = index + 1;
+    knopf.disabled = i > stand.frei;
+    knopf.className = "stufe" + (fertig(i) ? " fertig" : i === stand.frei ? " aktuell" : "");
+    knopf.textContent = fertig(i) ? "✓" : i;
+    knopf.setAttribute("aria-label", "Auftrag " + i + (fertig(i) ? " (erledigt)" : i > stand.frei ? " (gesperrt)" : ""));
+  });
+  $("#fortschrittText").textContent = stand.erledigt[6]
+    ? "Alle 6 Aufträge erledigt"
+    : "Auftrag " + stand.frei + " von 6";
+}
+
+/** Alle sichtbaren Zeichnungen neu erstellen (z. B. nach Drehen des iPads). */
+function allesZeichnen() {
+  zeichne1();
+  experiment2.zeichnen();
+  experiment3.zeichnen();
+  zeichne4();
+  zeichne5();
+}
+
+/* ---------- Auftrag 1 ---------- */
+
+function zeichne1() {
+  const element = $("#bild1");
+  if (!element.clientWidth) return;
+  const a = 6, h = 8;
+  const breite = a * (1 + K), qX = breite + 4;
+  const ansicht = passeEin(element, { uMin: -0.3, uMax: qX + breite + 0.3, vMin: 0, vMax: h + K * a },
+    { links: 12, rechts: 66, oben: 14, unten: 66 });
+  let s = "";
+  [[0, pyramide(a, h), "#B9A7E0", "Pyramide"], [qX, quader(0, 0, 0, a, a, h), "#8FCFC0", "Quader"]]
+    .forEach(([x, form, farbe, name]) => {
+      const k = koerperTeile(ansicht, abbilden(form, p => [p[0] + x, p[1], p[2]]), farbe);
+      s += k.hinten + k.vorne;
+      s += hoehenLinie(ansicht, [x + a / 2, a / 2, 0], [x + a / 2, a / 2, h], "h = 8 cm");
+      const vorne = bildpunkt(ansicht, [x + a / 2, 0, 0]);
+      const rechts = bildpunkt(ansicht, [x + a, a / 2, 0]);
+      s += schrift(vorne[0], vorne[1] + 23, "a = 6 cm");
+      s += schrift(rechts[0] + 6, rechts[1] + 16, "a = 6 cm", { anker: "start" });
+      s += schrift(vorne[0], vorne[1] + 54, name, { fett: true, farbe: "#2F4A73", groesse: 20 });
+    });
+  zeichne(element, ansicht, s,
+    "Schrägbild einer quadratischen Pyramide und eines Quaders, beide mit a gleich 6 cm und h gleich 8 cm");
+}
+
+/* ---------- Auftrag 3 ---------- */
+
+const masse3 = () => ({ a: Number($("#regA").value), h: Number($("#regH").value) });
+
+/** Anzeigen von a, h, G und V(Quader). */
+function werte3() {
+  const { a, h } = masse3();
+  $("#ausA").textContent = zahl(a) + " cm";
+  $("#ausH").textContent = zahl(h) + " cm";
+  $("#wertG").textContent = `${zahl(a)} cm · ${zahl(a)} cm = ${zahl(a * a)} cm²`;
+  $("#wertV").textContent = `${zahl(a * a)} cm² · ${zahl(h)} cm = ${zahl(a * a * h)} cm³`;
+}
+
+/** Messung in die Tabelle schreiben (doppelte Maße zählen nicht). */
+function messungEintragen() {
+  const { a, h } = masse3();
+  const info = $("#info3");
+  if (!stand.gemessen) return;
+  if (stand.messungen.some(m => m.a === a && m.h === h)) {
+    melde(info, "Diese Maße stehen schon in der Tabelle. Wähle andere Maße.", "tipp");
+    return;
+  }
+  stand.messungen.push({ a, h, anzahl: experiment3.anzahl });
+  $("#tabelle").innerHTML = stand.messungen.map(m =>
+    `<tr><td>${zahl(m.a)}</td><td>${zahl(m.h)}</td><td>${zahl(m.a * m.a)}</td>` +
+    `<td>${zahl(m.a * m.a * m.h)}</td><td>${m.anzahl}</td></tr>`).join("");
+  $("#eintragen").disabled = true;
+  const n = stand.messungen.length;
+  if (n >= 3) {
+    stand.erledigt[3] = true;
+    melde(info, `${n} Messungen eingetragen. <b>Beschreibe</b>, was dir auffällt.`, "gut");
+  } else {
+    $("#hinweis3").textContent = `Trage zuerst 3 Messungen ein (bisher ${n} von 3).`;
+    melde(info, `Messung ${n} eingetragen. Stelle jetzt neue Maße ein.`, "gut");
+  }
+  aktualisiere();
+}
+
+/* ---------- Auftrag 4 ---------- */
+
+/** Verhältnis V(Treppe) : V(Quader) als Summe der Platten (k = 1 … n). */
+function verhaeltnis(n) {
+  let summe = 0;
+  for (let k = 1; k <= n; k++) summe += (k / n) ** 2 / n;
+  return summe;                                  // = (n+1)(2n+1) / (6n²)
+}
+
+function zeichne4() {
+  const element = $("#bild4");
+  const n = Number($("#regN").value);
+  const a = 6, h = 8, V = a * a * h;
+  $("#ausN").textContent = n;
+  $("#wertTreppe").textContent = zahl(V * verhaeltnis(n)) + " cm³";
+  $("#wertQuader").textContent = zahl(V) + " cm³";
+  $("#wertVerh").textContent = zahl3(verhaeltnis(n));
+  if (!element.clientWidth) return;
+  const ansicht = passeEin(element, { uMin: -1.2, uMax: a * (1 + K), vMin: 0, vMax: h + K * a },
+    { links: 58, rechts: 14, oben: 14, unten: 36 });
+  // Quader mit gleicher Grundfläche und Höhe als zarter Umriss
+  const umriss = koerperTeile(ansicht, quader(0, 0, 0, a, a, h), "none", "#9FB0CC");
+  let s = umriss.hinten + treppe(ansicht, a, h, n, a / 2) + `<g opacity="0.65">${umriss.vorne}</g>`;
+  s += hoehenLinie(ansicht, [-1.1, 0, 0], [-1.1, 0, h], "h", "links");
+  const vorne = bildpunkt(ansicht, [a / 2, 0, 0]);
+  s += schrift(vorne[0], vorne[1] + 24, "a = 6 cm");
+  zeichne(element, ansicht, s, `Treppenpyramide mit ${n} Schichten im Quader`);
+  zeichneDiagramm();
+}
+
+/** Liniendiagramm: Verhältnis in Abhängigkeit von n. */
+function zeichneDiagramm() {
+  const element = $("#diagramm");
+  if (!element.clientWidth) return;
+  const W = element.clientWidth, H = 300;
+  const r = { links: 62, rechts: 18, oben: 16, unten: 56 };
+  const yMin = 0.28, yMax = 0.66;
+  const X = n => r.links + (n - 2) / 48 * (W - r.links - r.rechts);
+  const Y = v => r.oben + (yMax - v) / (yMax - yMin) * (H - r.oben - r.unten);
+  const grau = { farbe: "#5C6B82", groesse: 16 };
+  let s = "";
+  [0.3, 0.4, 0.5, 0.6].forEach(v => {
+    s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E4EAF4" stroke-width="1"/>`;
+    s += schrift(r.links - 8, Y(v) + 5, v.toFixed(2).replace(".", ","), { ...grau, anker: "end" });
+  });
+  [2, 10, 20, 30, 40, 50].forEach(n => { s += schrift(X(n), H - r.unten + 22, n, grau); });
+  s += schrift((r.links + W - r.rechts) / 2, H - 8, "Anzahl Schichten n", grau);
+  s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${H - r.unten}" y2="${H - r.unten}" stroke="#9AA8BF"/>`;
+  // gestrichelte Hilfslinie
+  s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${Y(1 / 3)}" y2="${Y(1 / 3)}" stroke="#C62F3B" stroke-width="2" stroke-dasharray="8 6"/>`;
+  s += schrift(W - r.rechts, Y(1 / 3) + 19, "0,333", { anker: "end", farbe: "#C62F3B", groesse: 16, fett: true });
+  // Kurve bis zum größten bisher eingestellten n
+  const punkte = [];
+  for (let n = 2; n <= stand.nMax; n++) punkte.push([X(n), Y(verhaeltnis(n))]);
+  s += `<polyline points="${punkte.map(p => p.join(",")).join(" ")}" fill="none" stroke="#2F4A73" stroke-width="2" stroke-linejoin="round"/>`;
+  punkte.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#2F4A73"/>`; });
+  const n = stand.tipp !== null ? stand.tipp : Number($("#regN").value);
+  const x = X(n), y = Y(verhaeltnis(n));
+  s += `<circle cx="${x}" cy="${y}" r="7" fill="#2F4A73" stroke="#fff" stroke-width="2.5"/>`;
+  const links = x > W * 0.6;
+  s += schrift(x + (links ? -12 : 12), y - 10, `n = ${n}: ${zahl3(verhaeltnis(n))}`,
+    { anker: links ? "end" : "start", groesse: 17, fett: true });
+  element.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" ` +
+    `aria-label="Liniendiagramm: Das Verhältnis wird mit wachsendem n kleiner">${s}</svg>`;
+}
+
+/** Antippen im Diagramm zeigt den Wert des nächsten Punktes. */
+function diagrammTippen(ereignis) {
+  const element = $("#diagramm");
+  const x = ereignis.clientX - element.getBoundingClientRect().left;
+  const n = Math.round(2 + (x - 62) / (element.clientWidth - 80) * 48);
+  stand.tipp = Math.max(2, Math.min(stand.nMax, n));
+  zeichneDiagramm();
+}
+
+/* ---------- Auftrag 5 ---------- */
+
+const BEREICH5 = { uMin: -4.8, uMax: 12.8, vMin: 0, vMax: 8 + K * 6 };
+const RAND5 = { links: 6, rechts: 6, oben: 16, unten: 36 };
+
+function zeichne5() {
+  const a = 6, h = 8;
+  const d = Number($("#regS").value);
+  const spitzeX = a / 2 + d;
+  $("#ausS").textContent = d === 0 ? "0 cm (gerade)" : `${zahl(Math.abs(d))} cm nach ${d < 0 ? "links" : "rechts"}`;
+  const links = $("#bild5a"), rechts = $("#bild5b");
+  if (!links.clientWidth) return;
+
+  /* Linkes Bild: Pyramide */
+  let ansicht = passeEin(links, BEREICH5, RAND5);
+  const k = koerperTeile(ansicht, pyramide(a, h, spitzeX), "#B9A7E0");
+  // Hilfslinie: Die Spitze bleibt immer in derselben Höhe
+  let s = linie(ansicht, [-5.2, a / 2, h], [11.2, a / 2, h], "#9AA8BF", 1.5, "3 6");
+  s += k.hinten + k.vorne;
+  if (spitzeX < 0 || spitzeX > a) {
+    // Höhenfußpunkt liegt außerhalb: Grundebene verlängern
+    s += linie(ansicht, [spitzeX < 0 ? 0 : a, a / 2, 0], [spitzeX, a / 2, 0], "#5C6B82", 1.5, "4 5");
+  }
+  s += hoehenLinie(ansicht, [spitzeX, a / 2, 0], [spitzeX, a / 2, h], "h", d > 0 ? "links" : "rechts");
+  const [sx, sy] = bildpunkt(ansicht, [spitzeX, a / 2, h]);
+  s += `<circle cx="${sx}" cy="${sy}" r="11" fill="#2F4A73" stroke="#fff" stroke-width="3"/>`;
+  let vorne = bildpunkt(ansicht, [a / 2, 0, 0]);
+  s += schrift(vorne[0], vorne[1] + 24, "a = 6 cm, h = 8 cm");
+  zeichne(links, ansicht, s, "Pyramide mit verschiebbarer Spitze");
+
+  /* Rechtes Bild: Treppenpyramide mit 12 Platten */
+  ansicht = passeEin(rechts, BEREICH5, RAND5);
+  let t = linie(ansicht, [-5.2, a / 2, h], [11.2, a / 2, h], "#9AA8BF", 1.5, "3 6");
+  t += treppe(ansicht, a, h, 12, spitzeX);
+  const hX = d < 0 ? a * (1 + K) + 0.8 : -1;   // Höhe auf der freien Seite zeichnen
+  t += hoehenLinie(ansicht, [hX, 0, 0], [hX, 0, h], "h", d < 0 ? "rechts" : "links");
+  vorne = bildpunkt(ansicht, [a / 2, 0, 0]);
+  t += schrift(vorne[0], vorne[1] + 24, "12 Platten");
+  zeichne(rechts, ansicht, t, "Treppenpyramide aus 12 verschobenen Platten");
+}
+
+/** Spitze im linken Bild durch Ziehen verschieben. */
+function ziehenEinrichten() {
+  const element = $("#bild5a"), regler = $("#regS");
+  let start = null;
+  element.addEventListener("pointerdown", e => {
+    const s = passeEin(element, BEREICH5, RAND5).s;
+    start = { x: e.clientX, wert: Number(regler.value), s };
+    element.setPointerCapture(e.pointerId);
+  });
+  element.addEventListener("pointermove", e => {
+    if (!start) return;
+    regler.value = start.wert + (e.clientX - start.x) / start.s;   // Regler rundet auf 0,5
+    zeichne5();
+  });
+  ["pointerup", "pointercancel"].forEach(art => element.addEventListener(art, () => { start = null; }));
+}
+
+/* ---------- Auftrag 6 ---------- */
+
+/** Vereinheitlicht eine Texteingabe. */
+const bereinigt = text => text.trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*\/\s*/g, "/").replace(/[.,;!]+$/, "");
+
+const DRITTEL = ["ein drittel", "1/3", "⅓", "1 drittel", "einem drittel", "⅓tel"];
+
+function lueckentextPruefen() {
+  const regeln = [
+    { feld: $("#luecke1"), gueltig: w => DRITTEL.includes(w),
+      tipp: "Lücke 1: Denke an das Experiment. Welcher Bruchteil des Quaders ist eine Pyramidenfüllung?" },
+    { feld: $("#luecke2"), gueltig: w => DRITTEL.includes(w),
+      tipp: "Lücke 2: Trage den Bruch aus Auftrag 4 ein. Schreibe ihn mit Schrägstrich." },
+    { feld: $("#luecke3"), gueltig: w => w === "schiefe",
+      tipp: "Lücke 3: Welche Pyramiden hast du in Auftrag 5 untersucht?" }
+  ];
+  const tipps = [];
+  regeln.forEach(r => {
+    const richtig = r.gueltig(bereinigt(r.feld.value));
+    r.feld.classList.toggle("richtig", richtig);
+    r.feld.classList.toggle("falsch", !richtig);
+    if (!richtig) tipps.push(r.tipp);
+  });
+  const antwort = $("#antwort6");
+  if (tipps.length) {
+    melde(antwort, "Fast! Schau noch einmal hin.<br>" + tipps.join("<br>"), "tipp");
+    return;
+  }
+  melde(antwort, "Alles richtig! Jetzt siehst du den Merkkasten.", "gut");
+  const sicherung = $("#sicherung");
+  if (sicherung.hidden) {
+    sicherung.hidden = false;
+    $("#merk").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+/** Liest eine Zahl mit Komma oder Punkt; eine Einheit darf dahinter stehen. */
+function leseZahl(text) {
+  const s = text.trim().replace(/\s*cm\s*(³|\^?3)?$/i, "").replace(",", ".");
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+
+function kontrolleEinrichten(kasten) {
+  const feld = $("input", kasten), antwort = $(".meldung", kasten);
+  const soll = Number(kasten.dataset.loesung);
+  const G = Number(kasten.dataset.g), h = Number(kasten.dataset.h);
+  const pruefe = () => {
+    const wert = leseZahl(feld.value);
+    const richtig = Math.abs(wert - soll) < 1e-9;
+    feld.classList.toggle("richtig", richtig);
+    feld.classList.toggle("falsch", !richtig);
+    if (richtig) melde(antwort, `Richtig: V = ${soll} cm³.`, "gut");
+    else if (Number.isNaN(wert)) melde(antwort, "Gib eine Zahl ein, zum Beispiel 12 oder 12,5.", "tipp");
+    else if (wert === G * h) melde(antwort, "Das ist das Volumen des Prismas. Was fehlt noch für die Pyramide?", "tipp");
+    else if (wert === G) melde(antwort, "Das ist die Grundfläche G. Rechne weiter.", "tipp");
+    else melde(antwort, "Noch nicht richtig. Berechne zuerst G. Nutze dann den Merkkasten.", "tipp");
+    stand.erledigt[6] = $$(".kontrolle input").every(i => i.classList.contains("richtig"));
+    $("#geschafft").hidden = !stand.erledigt[6];
+    aktualisiere();
+  };
+  $("button", kasten).addEventListener("click", pruefe);
+  feld.addEventListener("keydown", e => { if (e.key === "Enter") pruefe(); });
+}
+
+/* =====================================================================
+   5) Start: Bedienelemente verbinden
+   ===================================================================== */
+
+function einrichten() {
+  stand = neuerStand();
+
+  /* Weiter-Knöpfe */
+  $$(".weiter").forEach(knopf => knopf.addEventListener("click", () => {
+    const nummer = Number(knopf.closest(".auftrag").id.slice(1));
+    stand.frei = Math.max(stand.frei, nummer + 1);
+    if (nummer === 1) $$("#wahl1 button").forEach(b => b.disabled = true); // Vermutung festhalten
+    aktualisiere();
+    allesZeichnen();
+    $("#a" + (nummer + 1)).scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+
+  /* − und + neben den Reglern */
+  $$(".schritt").forEach(knopf => knopf.addEventListener("click", () => {
+    const regler = $("#" + knopf.dataset.fuer);
+    const alt = regler.value;
+    if (knopf.dataset.richtung === "1") regler.stepUp(); else regler.stepDown();
+    if (regler.value !== alt) regler.dispatchEvent(new Event("input"));
+  }));
+
+  /* Auftrag 1 */
+  $$("#wahl1 button").forEach(knopf => knopf.addEventListener("click", () => {
+    stand.vermutung = knopf.dataset.wahl;
+    $$("#wahl1 button").forEach(b => {
+      b.classList.toggle("gewaehlt", b === knopf);
+      b.setAttribute("aria-pressed", b === knopf);
+    });
+    melde($("#vermutung1"), `Deine Vermutung: <b>${stand.vermutung}</b>`);
+    stand.erledigt[1] = true;
+    aktualisiere();
+  }));
+
+  /* Auftrag 2 */
+  const start2 = $("#start2");
+  experiment2 = new Experiment($("#bild2"), $("#zaehler2"), () => ({ a: 6, h: 8 }), { a: 6, h: 8 }, () => {
+    start2.disabled = false;
+    start2.textContent = "Experiment wiederholen";
+    melde($("#vergleich2"),
+      "<b>Vergleiche</b> mit deiner Vermutung aus Auftrag 1." +
+      (stand.vermutung ? `<br>Deine Vermutung: <b>${stand.vermutung}</b>` : ""));
+    stand.erledigt[2] = true;
+    aktualisiere();
+  });
+  start2.addEventListener("click", () => { start2.disabled = true; experiment2.starten(); });
+
+  /* Auftrag 3 */
+  const start3 = $("#start3");
+  experiment3 = new Experiment($("#bild3"), $("#zaehler3"), masse3, { a: 10, h: 12 }, () => {
+    start3.disabled = false;
+    stand.gemessen = true;
+    $("#eintragen").disabled = false;
+    melde($("#info3"), "Trage jetzt die Messung in die Tabelle ein.");
+  });
+  start3.addEventListener("click", () => {
+    start3.disabled = true;
+    stand.gemessen = false;
+    $("#eintragen").disabled = true;
+    $("#info3").hidden = true;
+    experiment3.starten();
+  });
+  ["#regA", "#regH"].forEach(id => $(id).addEventListener("input", () => {
+    // neue Maße: Experiment beginnt von vorn
+    stand.gemessen = false;
+    start3.disabled = false;
+    $("#eintragen").disabled = true;
+    $("#info3").hidden = true;
+    werte3();
+    experiment3.zuruecksetzen();
+  }));
+  $("#eintragen").addEventListener("click", messungEintragen);
+
+  /* Auftrag 4 */
+  $("#regN").addEventListener("input", () => {
+    const n = Number($("#regN").value);
+    stand.nMax = Math.max(stand.nMax, n);
+    stand.tipp = null;
+    if (n >= 30 && !stand.erledigt[4]) { stand.erledigt[4] = true; aktualisiere(); }
+    zeichne4();
+  });
+  $("#diagramm").addEventListener("pointerdown", diagrammTippen);
+  $("#diagramm").addEventListener("pointermove", e => { if (e.buttons) diagrammTippen(e); });
+
+  /* Auftrag 5 */
+  $("#regS").addEventListener("input", zeichne5);
+  ziehenEinrichten();
+  $$("#wahl5 button").forEach(knopf => knopf.addEventListener("click", () => {
+    $$("#wahl5 button").forEach(b => {
+      b.classList.toggle("gewaehlt", b === knopf);
+      b.setAttribute("aria-pressed", b === knopf);
+    });
+    if (knopf.dataset.wahl === "nein") {
+      melde($("#antwort5"),
+        "Richtig: Jede Platte bleibt gleich groß, sie wird nur verschoben. Deshalb bleibt das Volumen gleich.", "gut");
+      stand.erledigt[5] = true;
+      aktualisiere();
+    } else {
+      melde($("#antwort5"),
+        "Schau noch einmal genau hin: Wird eine Platte größer oder kleiner, wenn du die Spitze verschiebst? Wähle neu.", "tipp");
+    }
+  }));
+
+  /* Auftrag 6 */
+  $("#pruefen").addEventListener("click", lueckentextPruefen);
+  $$(".luecken input").forEach(feld => {
+    feld.addEventListener("keydown", e => { if (e.key === "Enter") lueckentextPruefen(); });
+    feld.addEventListener("input", () => feld.classList.remove("richtig", "falsch"));
+  });
+  $$(".kontrolle").forEach(kontrolleEinrichten);
+
+  werte3();
+  aktualisiere();
+  allesZeichnen();
+}
+
+/** Fortschrittsanzeige (Knöpfe 1 bis 6) einmalig erzeugen. */
+function stufenErzeugen() {
+  for (let i = 1; i <= 6; i++) {
+    const li = document.createElement("li");
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.addEventListener("click", () => $("#a" + i).scrollIntoView({ behavior: "smooth", block: "start" }));
+    li.appendChild(knopf);
+    $("#stufen").appendChild(li);
+  }
+}
+
+/* „Von vorne beginnen“: zweimal tippen, damit nichts aus Versehen verloren geht */
+let neustartFrage = 0;
+$("#neustart").addEventListener("click", () => {
+  const knopf = $("#neustart");
+  if (!neustartFrage) {
+    knopf.textContent = "Wirklich alles löschen? Nochmal tippen";
+    neustartFrage = setTimeout(() => { neustartFrage = 0; knopf.textContent = "Von vorne beginnen"; }, 4000);
+    return;
+  }
+  clearTimeout(neustartFrage);
+  neustartFrage = 0;
+  knopf.textContent = "Von vorne beginnen";
+  experiment2.zuruecksetzen();                 // laufende Animationen anhalten
+  experiment3.zuruecksetzen();
+  $("#inhalt").innerHTML = VORLAGE;
+  einrichten();
+  window.scrollTo(0, 0);
+});
+
+/* Neu zeichnen, wenn sich die Fenstergröße ändert (Hoch-/Querformat) */
+let groessenRahmen = 0;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(groessenRahmen);
+  groessenRahmen = requestAnimationFrame(allesZeichnen);
+});
+
+stufenErzeugen();
+einrichten();
+</script>
+</body>
+</html>

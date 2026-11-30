@@ -797,8 +797,9 @@ add({topic:'netz',level:2,type:'Ergänzen + Begründen',title:'Eine Fläche fehl
 q:p('Bei diesem Netz eines Dreiecksprismas fehlt eine Fläche.')+ol('Übertrage das Netz und ergänze die Fläche.','Gibt es mehrere mögliche Stellen? Begründe.')+GITTER,
 fig:figs(['',N(Fig.netzPrisma(T345,2,{oben:0,unten:[]}))]),
 tips:['Welche Fläche gibt es erst einmal statt zweimal?','Sie muss auf der anderen Seite des Mantels hängen. An welchem Rechteck ist egal – aber die Kanten müssen passen.'],
-sol:figs(['am 3-cm-Rechteck',N(Fig.netzPrisma(T345,2,{oben:0,unten:0}))],['am 4-cm-Rechteck',N(Fig.netzPrisma(T345,2,{oben:0,unten:1}))],['am 5-cm-Rechteck',N(Fig.netzPrisma(T345,2,{oben:0,unten:2}))])
- +p('<b>Es gibt drei Stellen:</b> Das zweite Dreieck kann an der unteren Kante jedes der drei Rechtecke angesetzt werden. Es muss dabei so gedreht und gespiegelt sein, dass die Seite, die am Rechteck liegt, genauso lang ist wie das Rechteck breit ist.')});
+sol:figs(['Drei Möglichkeiten – im Netz kommt nur eine davon vor',N(Fig.netzPrisma(T345,2,{oben:0,unten:[0,1,2]}).concat(
+   [['①',1,-1.4],['②',4.3,-1],['③',9.7,-.9]].map(([t,px,py])=>text([px,py],t,{dy:6,size:20,bold:true}))))])
+ +p('<b>Es gibt drei Stellen</b> (① am 3-cm-, ② am 4-cm-, ③ am 5-cm-Rechteck): Das zweite Dreieck kann an der unteren Kante jedes der drei Rechtecke angesetzt werden. Es muss dabei so gedreht und gespiegelt sein, dass die Seite, die am Rechteck liegt, genauso lang ist wie das Rechteck breit ist.')});
 
 add({topic:'netz',level:2,type:'Zeichnen',title:'Netz einer Rechteckpyramide',
 q:p('Zeichne das Netz einer Pyramide mit a = 3 cm und b = 2 cm. Die Seitenhöhen sind <b>h<sub>a</sub> = 2,2 cm</b> (auf den 3-cm-Seiten) und <b>h<sub>b</sub> = 2,5 cm</b> (auf den 2-cm-Seiten). Berechne danach den Oberflächeninhalt.')+GITTER,
