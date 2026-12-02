@@ -72,11 +72,6 @@
   h2{ margin:0 0 14px; color:var(--dunkel); font-size:clamp(1.25rem, 3vw, 1.6rem); line-height:1.3; }
   h3{ margin:26px 0 10px; color:var(--dunkel); font-size:1.15rem; }
   p{ margin:0 0 12px; }
-  .heft{
-    margin-top:14px; padding:16px 22px;
-    background:#FFF9EC; border:2px dashed #E0BC74; border-radius:16px;
-  }
-  .heft strong{ color:#7A5410; }
 
   .buehne{
     background:#fff; border:2px solid var(--rahmen); border-radius:16px;
@@ -127,8 +122,6 @@
   input[type=range]::-moz-range-thumb{
     width:34px; height:34px; border-radius:50%; background:var(--dunkel); border:4px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.35);
   }
-  .zwei-regler{ display:grid; grid-template-columns:1fr 1fr; gap:8px 32px; }
-  @media (max-width: 640px){ .zwei-regler{ grid-template-columns:1fr; } }
 
   input[type=text], textarea{
     font:inherit; color:var(--text); background:#fff;
@@ -148,49 +141,12 @@
   .legende i{ display:inline-block; width:30px; height:7px; border-radius:4px; }
   .legende i.punkt{ width:18px; height:18px; border-radius:50%; }
 
-  /* Auftrag 3: Zylinder und Rechteck im selben Maßstab (Breiten 300 : 760) */
-  .messbild{ display:flex; align-items:flex-end; }
-  .messbild #svg3z{ flex:300 1 0; min-width:0; }
-  .messbild #svg3r{ flex:760 1 0; min-width:0; }
-  @media (max-width: 900px){
-    .messbild{ flex-direction:column; align-items:center; }
-    .messbild #svg3z{ flex:none; width:39.47%; }
-    .messbild #svg3r{ flex:none; width:100%; }
-  }
-  .vergleich{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
-  .vergleich div{ background:#fff; border:2px solid var(--rahmen); border-radius:14px; padding:12px; text-align:center; }
-  .vergleich b{ display:block; font-size:1.5rem; color:var(--dunkel); }
-  .tabelle-huelle{ overflow-x:auto; margin-top:16px; }
-  table{ width:100%; border-collapse:collapse; background:#fff; }
-  th, td{ border:2px solid var(--rahmen); padding:10px 8px; text-align:center; }
-  th{ background:var(--kopf); color:var(--dunkel); }
-
-  /* Auftrag 4 */
+  /* Auftrag 3 */
   .ziehbar{ cursor:grab; touch-action:none; }
   .ziehbar:active{ cursor:grabbing; }
   .luecken p{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .luecken .name{ min-width:8.5em; font-weight:600; }
   .luecken input[type=text]{ width:4.5em; text-align:center; }
-
-  /* Auftrag 5 */
-  .merkkasten{
-    background:#fff; border:3px solid var(--dunkel); border-radius:18px;
-    padding:20px; text-align:center; margin:6px 0 24px;
-    animation:erscheinen .8s ease-out;
-  }
-  @keyframes erscheinen{ from{ opacity:0; transform:scale(.92); } to{ opacity:1; transform:scale(1); } }
-  .formel{ display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap; gap:10px; font-size:clamp(1.35rem, 3.6vw, 1.9rem); font-weight:700; }
-  .formel > span{ padding:6px 4px; }
-  .formel .teil{ display:flex; flex-direction:column; align-items:center; padding:6px 14px; border-radius:12px; }
-  .formel .teil small{ font-size:18px; font-weight:600; }
-  .formel .kreise{ background:var(--orange); }
-  .formel .mantelteil{ background:var(--mantel); }
-  .aufgabe{ background:#fff; border:2px solid var(--rahmen); border-radius:16px; padding:18px 20px; margin-bottom:16px; }
-  .aufgabe .eingabe{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
-  .aufgabe .eingabe span:first-child{ min-width:2.6em; font-weight:600; }
-  .hinweis{ margin-top:12px; padding:12px 18px; border-radius:12px; background:#FFF9EC; border:2px solid #E0BC74; }
-  .hinweis p:last-child{ margin-bottom:0; }
-  .ende{ display:flex; justify-content:center; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -221,7 +177,6 @@
       <div id="frage1"></div>
       <div class="weiterzeile"><span>Beantworte zuerst die Frage richtig.</span><button type="button" class="knopf haupt weiter">Weiter</button></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> Zeichne den Zylinder im Schrägbild. Beschrifte Grundfläche, Deckfläche und Mantel.</div>
   </section>
 
   <!-- ================= Auftrag 2 ================= -->
@@ -256,63 +211,12 @@
       </div>
       <div class="weiterzeile"><span>Rolle den Mantel ab und beantworte beide Fragen richtig.</span><button type="button" class="knopf haupt weiter">Weiter</button></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> Skizziere den abgerollten Mantel. Beschreibe seine Form. Notiere, was zur Breite und was zur Höhe wird.</div>
   </section>
 
   <!-- ================= Auftrag 3 ================= -->
   <section class="auftrag" id="auftrag3">
     <div class="karte">
-      <h2>Auftrag 3 – Messen und vergleichen</h2>
-      <p><strong>Führe mindestens 3 Messungen durch. Formuliere eine Regel für die Breite des Mantels.</strong></p>
-      <p>So gehst du bei jeder Messung vor: Stelle r und h ein. Miss die Breite. Berechne u = 2 · π · r. Vergleiche und trage die Messung ein.</p>
-      <div class="zwei-regler">
-        <div class="regler">
-          <label for="reglerR"><span>Radius r</span><output id="wertR"></output></label>
-          <input type="range" id="reglerR" min="0.5" max="5" step="0.5" autocomplete="off">
-        </div>
-        <div class="regler">
-          <label for="reglerH"><span>Höhe h</span><output id="wertH"></output></label>
-          <input type="range" id="reglerH" min="1" max="10" step="0.5" autocomplete="off">
-        </div>
-      </div>
-      <div class="buehne messbild">
-        <svg id="svg3z" viewBox="0 -30 300 400" role="img" aria-label="Zylinder"></svg>
-        <svg id="svg3r" viewBox="0 -30 760 400" role="img" aria-label="Abgerollter Mantel"></svg>
-      </div>
-      <div class="reihe"><button type="button" class="knopf haupt" id="messen">Breite messen</button></div>
-
-      <h3>Berechne den Kreisumfang u = 2 · π · r.</h3>
-      <div class="reihe">
-        <label for="eingabeU">u =</label>
-        <input type="text" id="eingabeU" inputmode="decimal" autocomplete="off">
-        <span>cm</span>
-        <button type="button" class="knopf" id="vergleichen">Vergleichen</button>
-      </div>
-      <div class="vergleich" id="vergleich" hidden>
-        <div>Gemessene Breite b<b id="vglB"></b></div>
-        <div>Dein Wert für u<b id="vglU"></b></div>
-      </div>
-      <div class="meldung" id="meldung3" aria-live="polite"></div>
-
-      <div class="reihe" style="margin-top:20px"><button type="button" class="knopf haupt" id="eintragen">Messung eintragen</button></div>
-      <div class="tabelle-huelle">
-        <table>
-          <thead><tr><th>r in cm</th><th>h in cm</th><th>gemessene Breite b in cm</th><th>2 · π · r in cm</th><th>Höhe des Rechtecks in cm</th></tr></thead>
-          <tbody id="tabelle"></tbody>
-        </table>
-      </div>
-
-      <h3>Formuliere eine Regel für die Breite des Mantels.</h3>
-      <textarea id="text3" placeholder="Die Breite des Mantels …" autocomplete="off"></textarea>
-      <div class="weiterzeile"><span id="warte3"></span><button type="button" class="knopf haupt weiter">Weiter</button></div>
-    </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> Übertrage die Tabelle. Schreibe deine Regel für die Breite b in einem Satz auf.</div>
-  </section>
-
-  <!-- ================= Auftrag 4 ================= -->
-  <section class="auftrag" id="auftrag4">
-    <div class="karte">
-      <h2>Auftrag 4 – Das Netz zusammensetzen</h2>
+      <h2>Auftrag 3 – Das Netz zusammensetzen</h2>
       <p>Hier siehst du das Netz eines Zylinders. Verschiebe die Kreise mit dem Finger entlang der Kante.</p>
       <p>Begründe: Warum darf der Kreis an verschiedenen Stellen der Kante liegen?</p>
       <div class="buehne">
@@ -331,30 +235,7 @@
         <button type="button" class="knopf haupt" id="pruefen4">Überprüfen</button>
       </div>
       <div class="meldung" id="meldung4" aria-live="polite"></div>
-      <div class="weiterzeile"><span>Fülle zuerst alle Lücken richtig aus.</span><button type="button" class="knopf haupt weiter">Weiter</button></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> Zeichne das Netz eines Zylinders mit r = 1,5 cm und h = 4 cm. Berechne zuerst die Breite des Rechtecks. Übertrage den Lückentext.</div>
-  </section>
-
-  <!-- ================= Auftrag 5 ================= -->
-  <section class="auftrag" id="auftrag5">
-    <div class="karte">
-      <h2>Auftrag 5 – Ergebnis sichern und anwenden</h2>
-      <div class="merkkasten" id="merkkasten">
-        <p><strong>Merke: Oberfläche eines Zylinders</strong></p>
-        <div class="formel">
-          <span>O =</span>
-          <span class="teil kreise">2 · π · r²<small>2 Kreise</small></span>
-          <span>+</span>
-          <span class="teil mantelteil">2 · π · r · h<small>Mantel</small></span>
-        </div>
-      </div>
-      <p>Berechne. Benutze die π-Taste deines Taschenrechners. Runde auf zwei Nachkommastellen.</p>
-      <div id="aufgaben5"></div>
-      <div class="meldung gut" id="fertigMeldung" hidden>Geschafft! Du hast alle Aufträge gelöst.</div>
-      <div class="ende"><button type="button" class="knopf neustart">Von vorne beginnen</button></div>
-    </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> Schreibe den Merkkasten ab. Notiere zu den Aufgaben a) bis c) den vollständigen Rechenweg.</div>
   </section>
 
 </main>
@@ -368,21 +249,6 @@
 
 /** Element anhand der ID holen. */
 const $ = id => document.getElementById(id);
-
-/** Zahl auf zwei Nachkommastellen mit Komma. */
-const fmt = v => v.toFixed(2).replace('.', ',');
-
-/** Zahl kurz mit Komma (für Reglerwerte wie 2,5). */
-const kurz = v => String(v).replace('.', ',');
-
-/**
- * Eingabe in eine Zahl umwandeln. Komma und Punkt sind erlaubt,
- * eine angehängte Einheit (cm, cm²) wird ignoriert. Sonst NaN.
- */
-function leseZahl(text){
-  const s = text.replace(/\s/g, '').replace(/(cm²|cm\^2|cm2|cm)$/i, '').replace(',', '.');
-  return /^(\d+(\.\d*)?|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
-}
 
 /** Rückmeldung in ein Meldungsfeld schreiben. art: 'gut', 'schlecht' oder ''. */
 function melde(element, text, art){
@@ -477,7 +343,7 @@ function baueFrage(ziel, optionen, beiRichtig){
    Ablauf: Freischalten der Karten und Fortschrittsanzeige
    ===================================================================== */
 
-const ANZAHL = 5;
+const ANZAHL = 3;
 const ablauf = { frei: 1, alleGeloest: false };
 
 const karte = n => $('auftrag' + n);
@@ -487,6 +353,12 @@ const weiterKnopf = n => karte(n).querySelector('.weiter');
 function setzeWeiter(n, erlaubt){
   weiterKnopf(n).disabled = !erlaubt;
   weiterKnopf(n).previousElementSibling.hidden = erlaubt;
+}
+
+/** Der letzte Auftrag hat kein „Weiter“: Er gilt als erledigt, sobald er gelöst ist. */
+function setzeFertig(gelöst){
+  ablauf.alleGeloest = gelöst;
+  zeigeAblauf();
 }
 
 /** Karten und Fortschrittsanzeige passend zum Stand darstellen. */
@@ -758,115 +630,7 @@ function reset2(){
 }
 
 /* =====================================================================
-   Auftrag 3: Messen und vergleichen
-   ===================================================================== */
-
-const MIN_MESSUNGEN = 3;
-const a3 = { r: 1.5, h: 4, gemessen: false, eigenerWert: null, messungen: [] };
-
-function zeichne3(){
-  const E = 22;                                 // SVG-Einheiten pro cm
-  const unten = 290;
-  const { r, h } = a3;
-  const R = r * E, H = h * E;
-
-  /* Zylinder */
-  const cx = 130, oben = unten - H;
-  let z = zylinderSVG(cx, oben, unten, R);
-  z += linie(cx, oben, cx + R, oben, '#1F2F4A', 2.5) + `<circle cx="${cx}" cy="${oben}" r="3.5" fill="#1F2F4A"/>`;
-  z += schrift(cx, oben - R / 2 - 10, `r = ${kurz(r)} cm`, 'text-anchor="middle"');
-  const xh = cx + R + 16;
-  z += masspfeil(xh, oben, xh, unten);
-  const my = (oben + unten) / 2;
-  z += schrift(xh + 24, my, `h = ${kurz(h)} cm`, `text-anchor="middle" transform="rotate(-90 ${xh + 24} ${my})"`);
-  $('svg3z').innerHTML = z;
-
-  /* abgerolltes Rechteck */
-  const B = 2 * Math.PI * R, x0 = 380 - B / 2, x1 = x0 + B;
-  let q = `<rect x="${x0}" y="${oben}" width="${B}" height="${H}" fill="#D6E4F2" stroke="#2F4A73" stroke-width="2.5"/>`;
-  q += linie(x0, oben, x0, unten, '#C62828', 5) + linie(x1, oben, x1, unten, '#1E7B3C', 5);
-  q += schrift(380, my + 8, 'Mantel', 'text-anchor="middle"');
-  q += linie(x0, unten + 8, x0, unten + 40, '#6B7E9E', 1.5) + linie(x1, unten + 8, x1, unten + 40, '#6B7E9E', 1.5);
-  q += masspfeil(x0, unten + 30, x1, unten + 30);
-  q += schrift(380, unten + 64, a3.gemessen ? `b = ${fmt(2 * Math.PI * r)} cm` : 'b = ?', 'text-anchor="middle" class="gross"');
-  $('svg3r').innerHTML = q;
-}
-
-function zeigeTabelle(){
-  const zeilen = a3.messungen.map(m =>
-    `<tr><td>${kurz(m.r)}</td><td>${kurz(m.h)}</td><td>${fmt(m.b)}</td><td>${fmt(2 * Math.PI * m.r)}</td><td>${kurz(m.h)}</td></tr>`);
-  while (zeilen.length < MIN_MESSUNGEN) zeilen.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>');
-  $('tabelle').innerHTML = zeilen.join('');
-
-  const fehlt = MIN_MESSUNGEN - a3.messungen.length;
-  $('warte3').textContent = fehlt > 0 ? `Noch ${fehlt} Messung${fehlt === 1 ? '' : 'en'} eintragen.` : '';
-  setzeWeiter(3, fehlt <= 0);
-}
-
-/** Nach jeder Änderung von r oder h beginnt eine neue Messung. */
-function neueMessung(){
-  a3.r = parseFloat($('reglerR').value);
-  a3.h = parseFloat($('reglerH').value);
-  a3.gemessen = false;
-  a3.eigenerWert = null;
-  $('wertR').textContent = kurz(a3.r) + ' cm';
-  $('wertH').textContent = kurz(a3.h) + ' cm';
-  $('eingabeU').value = '';
-  $('eingabeU').className = '';
-  $('vergleich').hidden = true;
-  melde($('meldung3'), '', '');
-  zeichne3();
-}
-
-function vergleiche(){
-  const meldung = $('meldung3');
-  const wert = leseZahl($('eingabeU').value);
-  a3.eigenerWert = null;
-  $('vergleich').hidden = true;
-  $('eingabeU').className = '';
-  if (!a3.gemessen) return melde(meldung, 'Miss zuerst die Breite.', 'schlecht');
-  if (isNaN(wert)) return melde(meldung, 'Gib deinen berechneten Wert als Zahl ein.', 'schlecht');
-
-  const b = 2 * Math.PI * a3.r;
-  const passt = Math.abs(wert - b) <= 0.05 + 1e-9;
-  $('vglB').textContent = fmt(b) + ' cm';
-  $('vglU').textContent = fmt(wert) + ' cm';
-  $('vergleich').hidden = false;
-  $('eingabeU').className = passt ? 'richtig' : 'falsch';
-  if (passt){
-    a3.eigenerWert = wert;
-    melde(meldung, '✓ Vergleiche: Beide Werte stimmen überein. Trage die Messung ein.', 'gut');
-  } else {
-    melde(meldung, '✗ Die Werte sind verschieden. Prüfe deine Rechnung: u = 2 · π · r mit r = ' + kurz(a3.r) + ' cm.', 'schlecht');
-  }
-}
-
-function trageEin(){
-  const meldung = $('meldung3');
-  if (!a3.gemessen) return melde(meldung, 'Miss zuerst die Breite.', 'schlecht');
-  if (a3.eigenerWert === null) return melde(meldung, 'Berechne u und tippe auf „Vergleichen“. Erst bei passendem Wert kannst du eintragen.', 'schlecht');
-  if (a3.messungen.some(m => m.r === a3.r && m.h === a3.h)){
-    return melde(meldung, 'Diese Messung steht schon in der Tabelle. Ändere r oder h.', 'schlecht');
-  }
-  a3.messungen.push({ r: a3.r, h: a3.h, b: 2 * Math.PI * a3.r });
-  zeigeTabelle();
-  const gleicherRadius = a3.messungen.length > 1 && a3.messungen.every(m => m.r === a3.r);
-  melde(meldung, gleicherRadius
-    ? 'Eingetragen. Tipp: Verändere auch den Radius r. Beobachte die Breite.'
-    : 'Eingetragen. Stelle neue Werte ein.', 'gut');
-}
-
-function reset3(){
-  a3.messungen = [];
-  $('reglerR').value = 1.5;
-  $('reglerH').value = 4;
-  $('text3').value = '';
-  neueMessung();
-  zeigeTabelle();
-}
-
-/* =====================================================================
-   Auftrag 4: Netz und Lückentext
+   Auftrag 3: Netz und Lückentext
    ===================================================================== */
 
 // Netz mit r = 2 cm und h = 5 cm, 40 Einheiten = 1 cm
@@ -952,126 +716,19 @@ function pruefeLuecken(){
   });
   if (richtig === 3){
     melde($('meldung4'), '✓ Alles richtig! Du hast alle Bausteine für die Oberfläche gefunden.', 'gut');
-    setzeWeiter(4, true);
+    setzeFertig(true);
   } else {
     melde($('meldung4'), `${richtig} von 3 Lücken sind richtig. Tipp: Denke an die Kreisfläche, den Kreisumfang und zähle die Kreise im Netz.`, 'schlecht');
-    setzeWeiter(4, false);
+    setzeFertig(false);
   }
 }
 
-function reset4(){
+function reset3(){
   Object.assign(a4, { x: [350, 350], schritt: 0, letzteLuecke: null });
   [1, 2, 3].forEach(i => { $('luecke' + i).value = ''; $('luecke' + i).className = ''; });
   melde($('meldung4'), '', '');
   zeigeNetz();
-  setzeWeiter(4, false);
-}
-
-/* =====================================================================
-   Auftrag 5: Kontrollaufgaben
-   ===================================================================== */
-
-const TOLERANZ = 0.1;
-
-/** Aufgaben mit Lösung (exakt mit π berechnet). f(pi) erlaubt die Prüfung auf 3,14. */
-const AUFGABEN = [
-  {
-    text: '<strong>a)</strong> Ein Zylinder hat r = 3 cm und h = 4 cm. Berechne den Mantel M und die Oberfläche O.',
-    felder: [
-      { name: 'M', f: pi => 2 * pi * 3 * 4 },
-      { name: 'O', f: pi => 2 * pi * 9 + 2 * pi * 3 * 4 }
-    ],
-    weg: ['M = 2 · π · 3 cm · 4 cm ≈ 75,40 cm²',
-          'O = 2 · π · (3 cm)² + M ≈ 56,55 cm² + 75,40 cm² ≈ 131,95 cm²']
-  },
-  {
-    text: '<strong>b)</strong> Ein Zylinder hat den Durchmesser d = 10 cm und die Höhe h = 2 cm. Berechne die Oberfläche O.',
-    felder: [{ name: 'O', f: pi => 2 * pi * 25 + 2 * pi * 5 * 2 }],
-    weg: ['r = d : 2 = 10 cm : 2 = 5 cm',
-          'O = 2 · π · (5 cm)² + 2 · π · 5 cm · 2 cm ≈ 157,08 cm² + 62,83 cm² ≈ 219,91 cm²']
-  },
-  {
-    text: '<strong>c)</strong> Eine Dose hat den Durchmesser d = 7,4 cm. Ihr Etikett ist h = 11 cm hoch und geht einmal ganz herum. Berechne die Fläche des Etiketts. Gesucht ist nur der Mantel M.',
-    felder: [{ name: 'M', f: pi => 2 * pi * 3.7 * 11 }],
-    weg: ['r = d : 2 = 7,4 cm : 2 = 3,7 cm',
-          'M = 2 · π · 3,7 cm · 11 cm ≈ 255,73 cm²']
-  }
-];
-
-const a5 = { geloest: [] };
-
-function baueAufgaben(){
-  const ziel = $('aufgaben5');
-  ziel.innerHTML = '';
-  AUFGABEN.forEach((aufgabe, nr) => {
-    const box = document.createElement('form');
-    box.className = 'aufgabe';
-    box.noValidate = true;
-    box.innerHTML = `<p>${aufgabe.text}</p>`
-      + aufgabe.felder.map(f => `<div class="eingabe"><span>${f.name} ≈</span>
-          <input type="text" inputmode="decimal" autocomplete="off" aria-label="Aufgabe ${'abc'[nr]}: ${f.name} in Quadratzentimetern"><span>cm²</span></div>`).join('')
-      + `<div class="reihe">
-           <button type="submit" class="knopf haupt">Prüfen</button>
-           <button type="button" class="knopf tipp" hidden>Hinweis</button>
-         </div>
-         <div class="meldung" aria-live="polite"></div>
-         <div class="hinweis" aria-live="polite" hidden></div>`;
-
-    const eingaben = box.querySelectorAll('input');
-    const tipp = box.querySelector('.tipp');
-    const meldung = box.querySelector('.meldung');
-    const hinweis = box.querySelector('.hinweis');
-    let stufe = 0;
-
-    // Prüfen (auch mit der Eingabetaste)
-    box.addEventListener('submit', e => {
-      e.preventDefault();
-      let alle = true, mit314 = false;
-      const teile = aufgabe.felder.map((f, i) => {
-        const wert = leseZahl(eingaben[i].value);
-        const ok = Math.abs(wert - f.f(Math.PI)) <= TOLERANZ + 1e-9;
-        eingaben[i].className = ok ? 'richtig' : 'falsch';
-        if (!ok){
-          alle = false;
-          if (Math.abs(wert - f.f(3.14)) < 0.006) mit314 = true;
-        }
-        if (isNaN(wert)) return `${f.name}: Gib eine Zahl ein.`;
-        return `${f.name}: ${ok ? 'richtig ✓' : 'noch nicht richtig ✗'}`;
-      });
-      let text = alle ? '✓ Richtig!' : teile.join('  ·  ');
-      if (mit314) text += '  Fast! Rechne mit der π-Taste statt mit 3,14.';
-      melde(meldung, text, alle ? 'gut' : 'schlecht');
-      tipp.hidden = alle || stufe >= 2;
-      a5.geloest[nr] = alle;
-      pruefeEnde();
-    });
-
-    // gestufter Hinweis: erst Denkanstoß, dann Rechenweg
-    tipp.addEventListener('click', () => {
-      stufe++;
-      hinweis.hidden = false;
-      if (stufe === 1){
-        hinweis.innerHTML = '<p>Hast du r oder d benutzt?</p>';
-        tipp.textContent = 'Rechenweg zeigen';
-      } else {
-        hinweis.innerHTML += '<p><strong>Rechenweg:</strong><br>' + aufgabe.weg.join('<br>') + '</p>';
-        tipp.hidden = true;
-      }
-    });
-    ziel.appendChild(box);
-  });
-}
-
-function pruefeEnde(){
-  ablauf.alleGeloest = AUFGABEN.every((_, i) => a5.geloest[i]);
-  $('fertigMeldung').hidden = !ablauf.alleGeloest;
-  zeigeAblauf();
-}
-
-function reset5(){
-  a5.geloest = [];
-  $('fertigMeldung').hidden = true;
-  baueAufgaben();
+  setzeFertig(false);
 }
 
 /* =====================================================================
@@ -1082,7 +739,7 @@ function reset5(){
 function allesZuruecksetzen(){
   ablauf.frei = 1;
   ablauf.alleGeloest = false;
-  [reset1, reset2, reset3, reset4, reset5].forEach(f => f());
+  [reset1, reset2, reset3].forEach(f => f());
   zeigeAblauf();
 }
 
@@ -1109,21 +766,13 @@ function start(){
   $('deckelKnopf').addEventListener('click', schiebeDeckel);
   $('abrollen').addEventListener('input', reglerAbrollen);
 
-  $('reglerR').addEventListener('input', neueMessung);
-  $('reglerH').addEventListener('input', neueMessung);
-  $('messen').addEventListener('click', () => { a3.gemessen = true; melde($('meldung3'), '', ''); zeichne3(); });
-  $('vergleichen').addEventListener('click', vergleiche);
-  $('eingabeU').addEventListener('keydown', e => { if (e.key === 'Enter') vergleiche(); });
-  $('eingabeU').addEventListener('input', () => { a3.eigenerWert = null; $('eingabeU').className = ''; $('vergleich').hidden = true; });
-  $('eintragen').addEventListener('click', trageEin);
-
   baueNetz();
   $('beschriften').addEventListener('click', () => { a4.schritt++; zeigeNetz(); });
   $('pruefen4').addEventListener('click', pruefeLuecken);
   [1, 2, 3].forEach(i => {
     const feld = $('luecke' + i);
     feld.addEventListener('focus', () => a4.letzteLuecke = feld);
-    feld.addEventListener('input', () => { feld.className = ''; setzeWeiter(4, false); });
+    feld.addEventListener('input', () => { feld.className = ''; setzeFertig(false); });
     feld.addEventListener('keydown', e => { if (e.key === 'Enter') pruefeLuecken(); });
   });
   // π in die zuletzt angetippte Lücke (sonst in die erste leere) schreiben
@@ -1133,7 +782,7 @@ function start(){
     feld.value = 'π';
     feld.className = '';
     a4.letzteLuecke = null;
-    setzeWeiter(4, false);
+    setzeFertig(false);
   });
 
   for (let n = 1; n < ANZAHL; n++) weiterKnopf(n).addEventListener('click', () => weiter(n));
