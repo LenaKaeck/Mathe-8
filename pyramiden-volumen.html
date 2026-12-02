@@ -81,6 +81,18 @@
     padding:14px 18px; margin-top:14px;
   }
   .heft strong{ color:#7A5A10; }
+  /* Gelb = ins Heft schreiben (nur die Zusammenfassung am Ende). Blau = im Kopf überlegen. */
+  .denk{
+    background:var(--ton); border:1px solid var(--rahmen); border-radius:14px;
+    padding:14px 18px; margin-top:14px;
+  }
+  .denk strong{ color:var(--blau); }
+  .hinweis-kopf{ margin:0 0 20px; }
+  .zusammenfassung{ border-width:3px; padding:20px 24px; margin-top:24px; scroll-margin-top:90px; }
+  .zusammenfassung h3{ margin:0 0 10px; color:#7A5A10; }
+  .zusammenfassung ul{ margin:0; padding-left:1.2em; }
+  .zusammenfassung li{ margin-bottom:12px; }
+  .formel.klein{ font-size:1.6rem; }
 
   .zwei{ display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
   @media (min-width:940px){ .zwei{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); } }
@@ -198,6 +210,8 @@
 
 <main id="inhalt">
 
+  <div class="meldung hinweis-kopf">Die Aufträge bearbeitest du am Bildschirm und im Kopf. Am Ende bekommst du eine <b>Zusammenfassung für dein Heft</b>. Nur diese schreibst du ab.</div>
+
   <!-- ===================== Auftrag 1 ===================== -->
   <section class="auftrag" id="a1">
     <div class="karte">
@@ -215,7 +229,7 @@
       </div>
       <div class="meldung" id="vermutung1" hidden></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> deine Vermutung. Schreibe auch einen Grund dazu.</div>
+    <div class="denk"><strong>Überlege im Kopf:</strong> Warum glaubst du das? <b>Begründe</b> deine Vermutung.</div>
     <div class="weiter-zeile">
       <span class="weiter-hinweis">Wähle zuerst eine Vermutung.</span>
       <button type="button" class="knopf haupt weiter">Weiter</button>
@@ -236,7 +250,7 @@
       <div class="figur" id="bild2"></div>
       <div class="meldung" id="vergleich2" hidden></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> So oft passte der Inhalt der Pyramide in den Quader: … <b>Vergleiche</b> mit deiner Vermutung.</div>
+    <div class="denk"><strong>Überlege im Kopf:</strong> Wie oft passte der Inhalt der Pyramide in den Quader? <b>Vergleiche</b> mit deiner Vermutung.</div>
     <div class="weiter-zeile">
       <span class="weiter-hinweis">Führe zuerst das Experiment durch.</span>
       <button type="button" class="knopf haupt weiter">Weiter</button>
@@ -299,7 +313,7 @@
         </table>
       </div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> die Tabelle. <b>Beschreibe</b>, was dir auffällt. <b>Stelle eine Vermutung auf:</b> Das Volumen der Pyramide und das Volumen des Quaders hängen so zusammen: …</div>
+    <div class="denk"><strong>Überlege im Kopf:</strong> <b>Beschreibe</b>, was dir in der Tabelle auffällt. <b>Stelle eine Vermutung auf:</b> Das Volumen der Pyramide und das Volumen des Quaders hängen so zusammen: …</div>
     <div class="weiter-zeile">
       <span class="weiter-hinweis" id="hinweis3">Trage zuerst 3 Messungen ein.</span>
       <button type="button" class="knopf haupt weiter">Weiter</button>
@@ -312,7 +326,7 @@
       <h2>Auftrag 4 – Die Treppenpyramide</h2>
       <p>Wir bauen die Pyramide aus <b>n</b> quadratischen Platten nach. Alle Platten sind gleich dick. Die Maße sind a = 6 cm und h = 8 cm.</p>
       <div class="arbeit">
-        <p><b>Erhöhe</b> n schrittweise. <b>Beobachte</b> das Verhältnis. Gegen welche Zahl geht es? <b>Notiere</b> sie als Bruch.</p>
+        <p><b>Erhöhe</b> n schrittweise. <b>Beobachte</b> das Verhältnis. Gegen welche Zahl geht es? <b>Nenne</b> sie als Bruch.</p>
       </div>
       <div class="zwei">
         <div class="figur" id="bild4"></div>
@@ -321,7 +335,7 @@
             <label for="regN"><span>Anzahl Schichten n</span><output id="ausN"></output></label>
             <div class="regler-zeile">
               <button type="button" class="schritt" data-fuer="regN" data-richtung="-1" aria-label="eine Schicht weniger">−</button>
-              <input type="range" id="regN" min="2" max="50" step="1" value="2" autocomplete="off">
+              <input type="range" id="regN" min="0" max="60" step="1" value="0" autocomplete="off">
               <button type="button" class="schritt" data-fuer="regN" data-richtung="1" aria-label="eine Schicht mehr">+</button>
             </div>
           </div>
@@ -332,10 +346,10 @@
           </div>
         </div>
       </div>
-      <p style="margin-top:18px"><b>Diagramm:</b> Verhältnis in Abhängigkeit von n</p>
+      <p style="margin-top:18px"><b>Diagramm:</b> Verhältnis in Abhängigkeit von n (die n-Achse ist gestaucht)</p>
       <div class="figur ziehbar" id="diagramm"></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> drei Werte für n mit dem passenden Verhältnis. Das Verhältnis geht gegen den Bruch …</div>
+    <div class="denk"><strong>Überlege im Kopf:</strong> Welches Verhältnis hast du bei n = 10, n = 100 und n = 1000 gesehen? Das Verhältnis geht gegen den Bruch …</div>
     <div class="weiter-zeile">
       <span class="weiter-hinweis">Erhöhe n zuerst auf mindestens 30.</span>
       <button type="button" class="knopf haupt weiter">Weiter</button>
@@ -376,7 +390,7 @@
       </div>
       <div class="meldung" id="antwort5" aria-live="polite" hidden></div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> deine Antwort mit Begründung. Das Volumen …, weil jede Platte …</div>
+    <div class="denk"><strong>Überlege im Kopf:</strong> <b>Begründe</b> deine Antwort mit den Platten. Das Volumen …, weil jede Platte …</div>
     <div class="weiter-zeile">
       <span class="weiter-hinweis">Beantworte zuerst die Frage richtig.</span>
       <button type="button" class="knopf haupt weiter">Weiter</button>
@@ -434,7 +448,21 @@
         <div class="meldung gut" id="geschafft" hidden><b>Geschafft!</b> Du hast die Volumenformel der Pyramide selbst erforscht.</div>
       </div>
     </div>
-    <div class="heft"><strong>Notiere in dein Heft:</strong> den vollständigen Lückentext und den Merkkasten. Schreibe zu beiden Kontrollaufgaben deine Rechnung auf.</div>
+
+    <!-- Zusammenfassung: Das Einzige, was ins Heft geschrieben wird. Erscheint ganz zum Schluss. -->
+    <div class="heft zusammenfassung" id="zusammenfassung" hidden>
+      <h3>Zusammenfassung – schreibe sie in dein Heft</h3>
+      <ul>
+        <li>Eine Pyramide hat <b>ein Drittel</b> des Volumens eines Prismas mit gleicher Grundfläche und gleicher Höhe.</li>
+        <li>Volumen einer Pyramide:<br>
+          <span class="formel klein">V = <span class="bruch"><span>1</span><span>3</span></span> · G · h</span><br>
+          G ist die Grundfläche. h ist die Körperhöhe, nicht die Höhe einer Seitenfläche.</li>
+        <li>Das gilt für gerade und für schiefe Pyramiden. Beim Verschieben der Spitze bleibt jede Platte gleich groß, sie wird nur verschoben.</li>
+        <li>Beispiel: Quadrat mit a = 6 cm, h = 5 cm<br>
+          G = 6 cm · 6 cm = 36 cm²<br>
+          V = <span class="bruch"><span>1</span><span>3</span></span> · 36 cm² · 5 cm = 60 cm³</li>
+      </ul>
+    </div>
   </section>
 
 </main>
@@ -646,7 +674,7 @@ function hoehenLinie(ansicht, fuss, spitze, text, seite = "rechts") {
 function treppe(ansicht, a, h, n, spitzeX) {
   let s = "";
   const dicke = h / n;
-  const rand = n > 25 ? 0.6 : 1.2;
+  const rand = n > 60 ? 0.25 : n > 25 ? 0.6 : 1.2;
   for (let i = 0; i < n; i++) {                // von unten nach oben zeichnen
     const seite = a * (n - i) / n;
     const x0 = spitzeX * i / n;
@@ -940,9 +968,18 @@ function verhaeltnis(n) {
   return summe;                                  // = (n+1)(2n+1) / (6n²)
 }
 
+/* Der Regler läuft über diese Liste: erst jede Zahl bis 50, dann gröbere Sprünge bis 1000. */
+const N_WERTE = [];
+for (let n = 2; n <= 50; n++) N_WERTE.push(n);
+N_WERTE.push(60, 70, 80, 90, 100, 150, 200, 300, 400, 500, 750, 1000);
+const N_MAX_ZEICHNEN = 100;               // mehr Platten werden nicht einzeln gezeichnet
+
+/** Aktuelle Anzahl der Schichten n (der Regler liefert den Platz in der Liste). */
+const nWert = () => N_WERTE[Number($("#regN").value)];
+
 function zeichne4() {
   const element = $("#bild4");
-  const n = Number($("#regN").value);
+  const n = nWert();
   const a = 6, h = 8, V = a * a * h;
   $("#ausN").textContent = n;
   $("#wertTreppe").textContent = zahl(V * verhaeltnis(n)) + " cm³";
@@ -953,7 +990,12 @@ function zeichne4() {
     { links: 58, rechts: 14, oben: 14, unten: 36 });
   // Quader mit gleicher Grundfläche und Höhe als zarter Umriss
   const umriss = koerperTeile(ansicht, quader(0, 0, 0, a, a, h), "none", "#9FB0CC");
-  let s = umriss.hinten + treppe(ansicht, a, h, n, a / 2) + `<g opacity="0.65">${umriss.vorne}</g>`;
+  let s = umriss.hinten + treppe(ansicht, a, h, Math.min(n, N_MAX_ZEICHNEN), a / 2) +
+          `<g opacity="0.65">${umriss.vorne}</g>`;
+  if (n > N_MAX_ZEICHNEN) {
+    s += schrift(ansicht.W - 8, 20, `Bild vereinfacht: ${N_MAX_ZEICHNEN} Platten gezeichnet`,
+      { anker: "end", farbe: "#5C6B82", groesse: 15 });
+  }
   s += hoehenLinie(ansicht, [-1.1, 0, 0], [-1.1, 0, h], "h", "links");
   const vorne = bildpunkt(ansicht, [a / 2, 0, 0]);
   s += schrift(vorne[0], vorne[1] + 24, "a = 6 cm");
@@ -968,7 +1010,8 @@ function zeichneDiagramm() {
   const W = element.clientWidth, H = 300;
   const r = { links: 62, rechts: 18, oben: 16, unten: 56 };
   const yMin = 0.28, yMax = 0.66;
-  const X = n => r.links + (n - 2) / 48 * (W - r.links - r.rechts);
+  // n-Achse gestaucht (logarithmisch), damit n = 2 … 1000 Platz hat
+  const X = n => r.links + Math.log(n / 2) / Math.log(500) * (W - r.links - r.rechts);
   const Y = v => r.oben + (yMax - v) / (yMax - yMin) * (H - r.oben - r.unten);
   const grau = { farbe: "#5C6B82", groesse: 16 };
   let s = "";
@@ -976,18 +1019,21 @@ function zeichneDiagramm() {
     s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E4EAF4" stroke-width="1"/>`;
     s += schrift(r.links - 8, Y(v) + 5, v.toFixed(2).replace(".", ","), { ...grau, anker: "end" });
   });
-  [2, 10, 20, 30, 40, 50].forEach(n => { s += schrift(X(n), H - r.unten + 22, n, grau); });
-  s += schrift((r.links + W - r.rechts) / 2, H - 8, "Anzahl Schichten n", grau);
+  [2, 10, 100, 1000].forEach(n => {
+    s += `<line x1="${X(n)}" x2="${X(n)}" y1="${H - r.unten}" y2="${H - r.unten + 6}" stroke="#9AA8BF"/>`;
+    s += schrift(X(n), H - r.unten + 26, n, { ...grau, anker: n === 1000 ? "end" : n === 2 ? "start" : "middle" });
+  });
+  s += schrift((r.links + W - r.rechts) / 2, H - 6, "Anzahl Schichten n (Achse gestaucht)", grau);
   s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${H - r.unten}" y2="${H - r.unten}" stroke="#9AA8BF"/>`;
   // gestrichelte Hilfslinie
   s += `<line x1="${r.links}" x2="${W - r.rechts}" y1="${Y(1 / 3)}" y2="${Y(1 / 3)}" stroke="#C62F3B" stroke-width="2" stroke-dasharray="8 6"/>`;
   s += schrift(W - r.rechts, Y(1 / 3) + 19, "0,333", { anker: "end", farbe: "#C62F3B", groesse: 16, fett: true });
   // Kurve bis zum größten bisher eingestellten n
   const punkte = [];
-  for (let n = 2; n <= stand.nMax; n++) punkte.push([X(n), Y(verhaeltnis(n))]);
+  N_WERTE.filter(n => n <= stand.nMax).forEach(n => punkte.push([X(n), Y(verhaeltnis(n))]));
   s += `<polyline points="${punkte.map(p => p.join(",")).join(" ")}" fill="none" stroke="#2F4A73" stroke-width="2" stroke-linejoin="round"/>`;
   punkte.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#2F4A73"/>`; });
-  const n = stand.tipp !== null ? stand.tipp : Number($("#regN").value);
+  const n = stand.tipp !== null ? stand.tipp : nWert();
   const x = X(n), y = Y(verhaeltnis(n));
   s += `<circle cx="${x}" cy="${y}" r="7" fill="#2F4A73" stroke="#fff" stroke-width="2.5"/>`;
   const links = x > W * 0.6;
@@ -1001,8 +1047,11 @@ function zeichneDiagramm() {
 function diagrammTippen(ereignis) {
   const element = $("#diagramm");
   const x = ereignis.clientX - element.getBoundingClientRect().left;
-  const n = Math.round(2 + (x - 62) / (element.clientWidth - 80) * 48);
-  stand.tipp = Math.max(2, Math.min(stand.nMax, n));
+  const t = (x - 62) / (element.clientWidth - 80);          // 0 … 1 auf der gestauchten Achse
+  const gesucht = 2 * Math.pow(500, Math.max(0, Math.min(1, t)));
+  const kandidaten = N_WERTE.filter(n => n <= stand.nMax);  // nur schon besuchte Werte
+  stand.tipp = kandidaten.reduce((best, n) =>
+    Math.abs(Math.log(n / gesucht)) < Math.abs(Math.log(best / gesucht)) ? n : best, kandidaten[0]);
   zeichneDiagramm();
 }
 
@@ -1121,7 +1170,14 @@ function kontrolleEinrichten(kasten) {
     else if (wert === G) melde(antwort, "Das ist die Grundfläche G. Rechne weiter.", "tipp");
     else melde(antwort, "Noch nicht richtig. Berechne zuerst G. Nutze dann den Merkkasten.", "tipp");
     stand.erledigt[6] = $$(".kontrolle input").every(i => i.classList.contains("richtig"));
-    $("#geschafft").hidden = !stand.erledigt[6];
+    const fertig = stand.erledigt[6];
+    $("#geschafft").hidden = !fertig;
+    const zusammenfassung = $("#zusammenfassung");
+    if (fertig && zusammenfassung.hidden) {
+      zusammenfassung.hidden = false;
+      zusammenfassung.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    zusammenfassung.hidden = !fertig;
     aktualisiere();
   };
   $("button", kasten).addEventListener("click", pruefe);
@@ -1206,7 +1262,7 @@ function einrichten() {
 
   /* Auftrag 4 */
   $("#regN").addEventListener("input", () => {
-    const n = Number($("#regN").value);
+    const n = nWert();
     stand.nMax = Math.max(stand.nMax, n);
     stand.tipp = null;
     if (n >= 30 && !stand.erledigt[4]) { stand.erledigt[4] = true; aktualisiere(); }
